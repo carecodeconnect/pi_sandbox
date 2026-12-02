@@ -172,6 +172,7 @@ Exit pi with `/exit` or Ctrl-D. The server keeps running across pi sessions; sto
 - **[09 — Skills](docs/09-skills.md)** — what a skill is, where pi looks for them, adding project-local and global skills, reusing Claude Code / Codex skills.
 - **[10 — Extensions](docs/10-extensions.md)** — TypeScript extensions, install patterns, what's wired into this repo (`pi-web-access` + the `pi-hooks` bundle), writing your own, skill vs. extension recap.
 - **[11 — Prompt engineering](docs/11-prompt-engineering.md)** — evidence-based prompt tips per local model, reasoning levels, prompting via skills and extensions, empirical findings from this sandbox.
+- **[15 — Emacs + agent-shell](docs/15-emacs-agent-shell.md)** — Doom Emacs front end for pi on local models, plus harness benchmarks.
 
 ## Layout of this repo
 

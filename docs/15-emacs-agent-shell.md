@@ -124,3 +124,36 @@ ollama asks for a 13.8 GB CUDA compute buffer at 64k context, 8.5 GB with batch 
 [#33256](https://github.com/ggml-org/llama.cpp/pull/33256) was unmerged and is untested here. A
 pi-tuned adapter exists ([harness-hub](https://huggingface.co/harness-hub/Inkling-2-Mini-pi-adapted),
 self-reported results), blocked by the same bug.
+
+## Interim results, Qwen4-35B-A3B (2026-12-04, ollama 0.40.21)
+
+`qwen4:35b-a3b-q4_K_M` (36 GB), with a 64k-context variant `qwen4-35b-64k`
+(`PARAMETER num_ctx 65536`). It needs ollama ≥ 0.40.21. The ollama.com pull
+dropped with `unexpected EOF` about every 40–50 minutes. Each retry resumed,
+and the download needed 7 tries (~6 h).
+
+| P53 (RTX 4000 8 GB), ~3k-token prompt + 400 decode | Qwen4-35B-A3B | Qwen3.6-35B-A3B |
+|---|---|---|
+| Placement (`ollama ps`) | 77% CPU / 23% GPU | 5% CPU / 95% GPU |
+| Load time | 73 s | 19 s |
+| Prefill | 126 tok/s | 243 tok/s |
+| Decode | 11 tok/s | 37 tok/s |
+| Tool-call test | 3/3 | 3/3 |
+
+On FizzBuzz (`bench/harness-compare.py`, 5 trials), Qwen4 passed 5/5 in each
+harness:
+
+- **pi:** median 15.5 s.
+- **agent-shell (`emacs-pi`):** median 23.4 s of agent time, or 26.1 s
+  including Emacs startup.
+
+Qwen3.6 on pi 1.7.0 had a median of 16.1 s for pi and 14.9 s for emacs-pi.
+
+On this 8 GB card Qwen4 is about 3× slower to decode than Qwen3.6, because
+most of its weights stay on the CPU. The n-gram embeddings are likely part of
+the reason. Its accuracy on these small checks matches Qwen3.6.
+
+Terminal-Bench has no results yet. The first task (`cobol-modernization`) was
+stopped by hand after about 20 minutes, and the remaining coding tasks are
+not run. Raw logs are kept outside the repo, in
+`/mnt/data/pi_sandbox-run-20261202/`.

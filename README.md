@@ -178,7 +178,7 @@ ollama create qwen4-35b-64k -f Modelfile.qwen4
 cd /path/to/your/project
 pi --model local-ollama/qwen3.6-35b-64k             # everyday default
 pi --model local-ollama/qwen4-35b-64k               # harder tasks, slower
-pi --model local-ollama/nemotron-3.5-lightning-64k  # small, simple runs
+pi --model local-ollama/nemotron-3.5-lightning-64k  # second opinion, ~20 tok/s
 ```
 
 Switch models inside pi with `/model`, or pass
@@ -203,7 +203,7 @@ To change the default, set `my/pi-ollama-model` in `emacs/doom/pi-local.el`.
 | Everyday work | Qwen3.6, which runs fully on the GPU at 37 tok/s |
 | Hard multi-step coding | Qwen4, which passed 6 of 9 Terminal-Bench tasks to Qwen3.6's 4 but runs at 11 tok/s |
 | Long tasks under a time limit | Qwen3.6 |
-| Small, simple runs | Nemotron |
+| A second try when a Qwen gets stuck | Nemotron, which passed 5 of 9, including the two tasks the Qwens found hardest |
 
 The test results behind these choices are in
 [docs/15](docs/15-emacs-agent-shell.md#recommended-models-p53-8-gb-gpu-as-of-2026-12-06).

@@ -7,20 +7,21 @@ set -euo pipefail
 
 LLAMA_TAG="${LLAMA_TAG:-b9581}"                  # bump to a newer llama.cpp release as needed
 VK_DIR="$HOME/llama-vulkan"
+LLAMA_DIR="$VK_DIR/llama-$LLAMA_TAG"            # release tarballs extract to llama-<tag>/
 MODEL_DIR="$HOME/models"
 mkdir -p "$VK_DIR" "$MODEL_DIR"
 
 # --- 1. prebuilt Vulkan llama.cpp (no CUDA toolchain needed) ----------------
-if [[ -x "$VK_DIR/$LLAMA_TAG/llama-server" ]]; then
+if [[ -x "$LLAMA_DIR/llama-server" ]]; then
   echo "llama.cpp (Vulkan, $LLAMA_TAG) present"
 else
   echo "downloading llama.cpp Vulkan prebuilt ($LLAMA_TAG)"
   url="https://github.com/ggml-org/llama.cpp/releases/download/${LLAMA_TAG}/llama-${LLAMA_TAG}-bin-ubuntu-vulkan-x64.tar.gz"
   curl -L -C - -o "$VK_DIR/llama-vulkan.tar.gz" "$url"
   tar -xzf "$VK_DIR/llama-vulkan.tar.gz" -C "$VK_DIR"
-  # tarball extracts to build/bin/* ; normalise to $VK_DIR/$LLAMA_TAG/
-  if [[ -d "$VK_DIR/build/bin" ]]; then mv "$VK_DIR/build/bin" "$VK_DIR/$LLAMA_TAG"; rmdir "$VK_DIR/build" 2>/dev/null || true; fi
-  [[ -x "$VK_DIR/$LLAMA_TAG/llama-server" ]] || { echo "extract layout unexpected — check $VK_DIR" >&2; find "$VK_DIR" -name llama-server; exit 1; }
+  # newer tarballs extract to llama-<tag>/, older ones to build/bin/; normalise to $LLAMA_DIR
+  if [[ ! -d "$LLAMA_DIR" && -d "$VK_DIR/build/bin" ]]; then mv "$VK_DIR/build/bin" "$LLAMA_DIR"; rmdir "$VK_DIR/build" 2>/dev/null || true; fi
+  [[ -x "$LLAMA_DIR/llama-server" ]] || { echo "extract layout unexpected — check $VK_DIR" >&2; find "$VK_DIR" -name llama-server; exit 1; }
 fi
 
 # --- 2. GGUFs (resumable direct download; ollama's HF pull tends to time out) ---

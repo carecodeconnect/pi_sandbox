@@ -7,6 +7,7 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 fail=0
 for f in "$REPO_ROOT"/scripts/* "$REPO_ROOT"/install/*.sh "$REPO_ROOT"/bench/*.sh; do
   [[ -f "$f" ]] || continue
+  head -1 "$f" | grep -q python && continue
   if ! bash -n "$f" 2>&1; then
     echo "FAIL bash -n: ${f#"$REPO_ROOT"/}" >&2
     fail=1

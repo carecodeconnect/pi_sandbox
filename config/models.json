@@ -164,6 +164,22 @@
             "cacheRead": 0,
             "cacheWrite": 0
           }
+        },
+        {
+          "id": "qwen3.6-35b-a3b",
+          "name": "Qwen3.6-35B-A3B UD-Q4_K_M (local, P53 \u2014 llama.cpp/Vulkan, MoE experts on CPU)",
+          "reasoning": true,
+          "input": [
+            "text"
+          ],
+          "contextWindow": 65536,
+          "maxTokens": 8192,
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          }
         }
       ]
     },
@@ -172,6 +188,38 @@
       "api": "openai-completions",
       "apiKey": "not-needed",
       "models": [
+        {
+          "id": "qwen3.6-35b-64k",
+          "name": "Qwen3.6-35B-A3B Q4_K_M (local, P53 \u2014 via OLLAMA; 35B MoE / 3B active)",
+          "reasoning": true,
+          "input": [
+            "text"
+          ],
+          "contextWindow": 65536,
+          "maxTokens": 8192,
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          }
+        },
+        {
+          "id": "qwen4-35b-64k",
+          "name": "Qwen4-35B-A3B Q4_K_M (local, P53 \u2014 via OLLAMA \u2265 0.40.21; 35B MoE / ~3.8B active, slower, stronger on hard tasks)",
+          "reasoning": true,
+          "input": [
+            "text"
+          ],
+          "contextWindow": 65536,
+          "maxTokens": 8192,
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          }
+        },
         {
           "id": "qwen3-coder:30b",
           "name": "Qwen3-Coder-30B-A3B-Instruct Q4_K_M (local, M1 Max \u2014 via OLLAMA; 30B MoE / 3B active, non-thinking, tools)",

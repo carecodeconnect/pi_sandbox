@@ -1,0 +1,42 @@
+#!/usr/bin/env python3
+"""Let Docker containers reach ollama without exposing it to the LAN.
+
+Listens ONLY on the docker0 address (default 172.17.0.1:11434) and forwards to
+127.0.0.1:11434. Any local container can then use ollama's full API, which has no
+authentication, so run it only while benchmarking. Ctrl-C stops it.
+"""
+import asyncio, ipaddress, os, sys
+
+LISTEN = os.environ.get("BRIDGE_IP", "172.17.0.1")
+PORT = int(os.environ.get("PORT", "11434"))
+if ipaddress.ip_address(LISTEN) not in ipaddress.ip_network("172.16.0.0/12"):
+    sys.exit(f"refusing to listen on {LISTEN}: not a Docker bridge address")
+
+async def pipe(r, w):
+    try:
+        while data := await r.read(65536):
+            w.write(data)
+            await w.drain()
+    except (ConnectionError, asyncio.CancelledError):
+        pass
+    finally:
+        w.close()
+
+async def handle(r, w):
+    try:
+        ur, uw = await asyncio.open_connection("127.0.0.1", 11434)
+    except OSError:
+        w.close()
+        return
+    await asyncio.gather(pipe(r, uw), pipe(ur, w))
+
+async def main():
+    s = await asyncio.start_server(handle, LISTEN, PORT)
+    print(f"{LISTEN}:{PORT} -> 127.0.0.1:11434", flush=True)
+    async with s:
+        await s.serve_forever()
+
+try:
+    asyncio.run(main())
+except KeyboardInterrupt:
+    pass

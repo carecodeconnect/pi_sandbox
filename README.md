@@ -159,6 +159,55 @@ pi --model qwen3-coder-30b-a3b
 
 Exit pi with `/exit` or Ctrl-D. The server keeps running across pi sessions; stop it with Ctrl-C or `serve-stop`. Switch models with `serve-stop` then a different `*-serve`.
 
+### P53 (8 GB GPU): pi and Emacs on ollama
+
+Set up once:
+
+```bash
+./install/qwen36.sh                    # Qwen3.6-35B-A3B → qwen3.6-35b-64k
+ollama pull qwen4:35b-a3b-q4_K_M       # Qwen4 (36 GB, needs ollama ≥ 0.40.21)
+printf 'FROM qwen4:35b-a3b-q4_K_M\nPARAMETER num_ctx 65536\n' > Modelfile.qwen4
+ollama create qwen4-35b-64k -f Modelfile.qwen4
+./install/nemotron-lightning-ollama.sh # optional, small and fast
+./install/emacs-doom.sh                # Doom + agent-shell + pi-acp
+```
+
+**pi in a terminal.** ollama serves models on demand, so no server step is needed:
+
+```bash
+cd /path/to/your/project
+pi --model local-ollama/qwen3.6-35b-64k             # everyday default
+pi --model local-ollama/qwen4-35b-64k               # harder tasks, slower
+pi --model local-ollama/nemotron-3.5-lightning-64k  # small, simple runs
+```
+
+Switch models inside pi with `/model`, or pass
+`--models local-ollama/qwen3.6-35b-64k,local-ollama/qwen4-35b-64k` and cycle
+with Ctrl-P.
+
+**pi in Emacs (agent-shell):**
+
+| Keys | Starts |
+|---|---|
+| `SPC o p` | pi on Qwen3.6 (the default) |
+| `SPC o M` | pi on a model you pick: Qwen3.6, Qwen4, llama.cpp Qwen3.6, Nemotron |
+| `SPC o P` | pi on llama.cpp; run `scripts/qwen36-vulkan-serve` first |
+| `SPC o c` | Claude Code, unchanged |
+
+To change the default, set `my/pi-ollama-model` in `emacs/doom/pi-local.el`.
+
+**Which model:**
+
+| Use case | Model |
+|---|---|
+| Everyday work | Qwen3.6, which runs fully on the GPU at 37 tok/s |
+| Hard multi-step coding | Qwen4, which passed 6 of 9 Terminal-Bench tasks to Qwen3.6's 4 but runs at 11 tok/s |
+| Long tasks under a time limit | Qwen3.6 |
+| Small, simple runs | Nemotron |
+
+The test results behind these choices are in
+[docs/15](docs/15-emacs-agent-shell.md#recommended-models-p53-8-gb-gpu-as-of-2026-12-06).
+
 ## Docs
 
 - **[01 — Quickstart](docs/01-quickstart.md)** — install llama.cpp + pi + uv, download the default model, first run.

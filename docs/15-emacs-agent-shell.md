@@ -153,7 +153,41 @@ On this 8 GB card Qwen4 is about 3× slower to decode than Qwen3.6, because
 most of its weights stay on the CPU. The n-gram embeddings are likely part of
 the reason. Its accuracy on these small checks matches Qwen3.6.
 
-Terminal-Bench has no results yet. The first task (`cobol-modernization`) was
-stopped by hand after about 20 minutes, and the remaining coding tasks are
-not run. Raw logs are kept outside the repo, in
-`/mnt/data/pi_sandbox-run-20261202/`.
+### Terminal-Bench 2.0, Qwen4 vs Qwen3.6 (pi, 3× time limit)
+
+Each model ran the same 9 tasks once, with a 45-minute limit per task.
+Qwen4 ran on 2026-12-06. Qwen3.6's first 4 tasks ran on 2026-12-02 (ollama
+0.40.19) and its other 5 on 2026-12-06 (0.40.21).
+
+| Task | Qwen4-35B-A3B | Qwen3.6-35B-A3B |
+|---|---|---|
+| fix-git | ✅ 2.4 min | ✅ 1 min |
+| git-leak-recovery | ✅ 2.8 min | ✅ 1 min |
+| pypi-server | ✅ 3.2 min | ✅ 3 min |
+| kv-store-grpc | ✅ 2.4 min | ❌ 3.4 min |
+| headless-terminal | ✅ 6.2 min | ❌ timeout |
+| sqlite-db-truncate | ✅ 18 min | ❌ 30 min |
+| cobol-modernization | ❌ timeout (45 min) | ✅ 19.6 min |
+| polyglot-c-py | ❌ timeout (46 min) | ❌ 34 min |
+| cancel-async-tasks | ❌ 8 min | ❌ |
+| **Passed** | **6/9** | **4/9** |
+
+This is one trial per task, so treat a gap of 2 tasks as a lead, not a firm
+result. Both of Qwen4's timeouts were on long tasks, where its slower decode
+counts most. Raw jobs are in `/mnt/data/pi_sandbox-run-20261202/jobs-coding/`.
+
+## Recommended models (P53, 8 GB GPU, as of 2026-12-06)
+
+| Use case | Model (pi id) | Why |
+|---|---|---|
+| Everyday interactive work in Emacs (`SPC o p`) | `local-ollama/qwen3.6-35b-64k` | Fits on the GPU at 37 tok/s with a 19 s load. Reliable on short edits, git chores and small scripts. |
+| Harder multi-step coding you can leave running (`SPC o M`) | `local-ollama/qwen4-35b-64k` | Solved 6/9 Terminal-Bench tasks against 4/9, at 11 tok/s and a 73 s load. Needs ollama ≥ 0.40.21. |
+| Long tasks under a deadline | `local-ollama/qwen3.6-35b-64k` | Qwen4 ran out of time on both long tasks. Qwen3.6 finished cobol-modernization in 20 min. |
+| Fastest tiny model, for simple runs | `local-ollama/nemotron-3.5-lightning-64k` | Earlier P53 runs: pi FizzBuzz median 25.8 s. Weaker at analysis. |
+
+Not recommended here:
+
+- **Inkling2 Mini:** it doesn't fit on the GPU until llama.cpp PR #33256 lands.
+- **Qwen3.8-27B:** dense, at 5.6 on Terminal-Bench 4.1. Dropped.
+
+The Emacs default stays Qwen3.6. Pick Qwen4 from `SPC o M`.

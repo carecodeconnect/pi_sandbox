@@ -38,7 +38,13 @@ fi
 
 # 4. deploy pi provider config (local-ollama provider at :11434)
 mkdir -p "$HOME/.pi/agent"
-cp "$REPO_ROOT/config/models.json" "$HOME/.pi/agent/models.json"
+src="$REPO_ROOT/config/models.json"; dst="$HOME/.pi/agent/models.json"
+mkdir -p "$(dirname "$dst")"
+# symlink, not cp: cp fails ("same file") when dst already links to src
+if [[ "$(readlink -f "$dst" 2>/dev/null)" != "$(readlink -f "$src")" ]]; then
+  if [[ -e "$dst" || -L "$dst" ]]; then mv "$dst" "$dst.backup-$(date +%Y%m%dT%H%M%S)"; fi
+  ln -s "$src" "$dst"
+fi
 
 echo
 echo "done. Run the agent:   pi --provider local-ollama --model nemotron-3.5-lightning-64k"

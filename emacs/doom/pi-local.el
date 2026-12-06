@@ -13,6 +13,7 @@
   "Model served by llama-server on port 8080.")
 (defvar my/pi-models
   (list my/pi-ollama-model
+        "local-ollama/qwen4-35b-64k"
         my/pi-llamacpp-model
         "local-ollama/nemotron-3.5-lightning-64k")
   "Models offered by `my/pi-select'.")

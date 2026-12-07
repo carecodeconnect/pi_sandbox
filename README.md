@@ -205,8 +205,10 @@ To change the default, set `my/pi-ollama-model` in `emacs/doom/pi-local.el`.
 | Long tasks under a time limit | Qwen3.6 |
 | A second try when a Qwen gets stuck | Nemotron, which passed 5 of 9, including the two tasks the Qwens found hardest |
 
-The test results behind these choices are in
-[docs/15](docs/15-emacs-agent-shell.md#recommended-models-p53-8-gb-gpu-as-of-2026-12-06).
+Inkling2 Mini (4/9) and Satyrn Mellum2.1 (2/9) were also tested and are not
+recommended on this machine. The test results behind these choices, and the
+llama.cpp setup for both, are in
+[docs/15](docs/15-emacs-agent-shell.md#recommended-models-p53-8-gb-gpu-as-of-2026-12-07).
 
 ## Docs
 

@@ -153,43 +153,113 @@ On this 8 GB card Qwen4 is about 3× slower to decode than Qwen3.6, because
 most of its weights stay on the CPU. The n-gram embeddings are likely part of
 the reason. Its accuracy on these small checks matches Qwen3.6.
 
-### Terminal-Bench 2.0, Qwen4 vs Nemotron vs Qwen3.6 (pi, 3× time limit)
+### Terminal-Bench 2.0, five models (pi, 3× time limit)
 
 Each model ran the same 9 tasks once, with a 45-minute limit per task.
-Qwen4 and Nemotron 3.5 Lightning ran on 2026-12-06. Qwen3.6's first 4 tasks ran on 2026-12-02 (ollama
-0.40.19) and its other 5 on 2026-12-06 (0.40.21).
 
-| Task | Qwen4-35B-A3B | Nemotron 3.5 Lightning | Qwen3.6-35B-A3B |
-|---|---|---|---|
-| fix-git | ✅ 2.4 min | ✅ 4.5 min | ✅ 1 min |
-| git-leak-recovery | ✅ 2.8 min | ✅ 4.6 min | ✅ 1 min |
-| pypi-server | ✅ 3.2 min | ❌ timeout | ✅ 3 min |
-| kv-store-grpc | ✅ 2.4 min | ✅ 3.2 min | ❌ 3.4 min |
-| headless-terminal | ✅ 6.2 min | ❌ 11 min | ❌ timeout |
-| sqlite-db-truncate | ✅ 18 min | ❌ 19 min | ❌ 30 min |
-| cobol-modernization | ❌ timeout (45 min) | ✅ 46 min, tests passed at timeout | ✅ 19.6 min |
-| polyglot-c-py | ❌ timeout (46 min) | ❌ timeout | ❌ 34 min |
-| cancel-async-tasks | ❌ 8 min | ✅ 5 min | ❌ |
-| **Passed** | **6/9** | **5/9** | **4/9** |
+- **Run dates:** Qwen4, Nemotron and Inkling ran on 2026-12-06, and Mellum on
+  2026-12-07. Qwen3.6's first 4 tasks ran on 2026-12-02 (ollama 0.40.19) and
+  its other 5 on 2026-12-06 (0.40.21).
+- **Servers:** Qwen4, Nemotron and Qwen3.6 ran on ollama. Inkling and Mellum
+  ran on llama.cpp; see the setup notes below.
 
-Nemotron's results swing more than the Qwens': it solved some hard tasks and missed some easy ones.
+| Task | Qwen4-35B-A3B | Nemotron 3.5 Lightning | Qwen3.6-35B-A3B | Inkling2 Mini | Satyrn Mellum2.1 |
+|---|---|---|---|---|---|
+| fix-git | ✅ 2.4 min | ✅ 4.5 min | ✅ 1 min | ❌ timeout | ❌ 4 min |
+| git-leak-recovery | ✅ 2.8 min | ✅ 4.6 min | ✅ 1 min | ✅ 10 min | ✅ 3 min |
+| pypi-server | ✅ 3.2 min | ❌ timeout | ✅ 3 min | ✅ 7 min | ❌ timeout |
+| kv-store-grpc | ✅ 2.4 min | ✅ 3.2 min | ❌ 3.4 min | ✅ 6 min | ❌ timeout |
+| headless-terminal | ✅ 6.2 min | ❌ 11 min | ❌ timeout | ✅ 42 min | ❌ 36 min |
+| sqlite-db-truncate | ✅ 18 min | ❌ 19 min | ❌ 30 min | ❌ 41 min | ❌ 6 min |
+| cobol-modernization | ❌ timeout (45 min) | ✅ 46 min, tests passed at timeout | ✅ 19.6 min | ❌ timeout | ❌ timeout |
+| polyglot-c-py | ❌ timeout (46 min) | ❌ timeout | ❌ 34 min | ❌ 30 min | ❌ 16 min |
+| cancel-async-tasks | ❌ 8 min | ✅ 5 min | ❌ | ❌ timeout | ✅ 5 min |
+| **Passed** | **6/9** | **5/9** | **4/9** | **4/9** | **2/9** |
+
+All five models passed 3/3 tool-call tests. Speeds were measured on a prompt
+of about 3k tokens with 400 tokens of output:
+
+| | Mellum | Qwen3.6 | Qwen4 | Inkling |
+|---|---|---|---|---|
+| Prefill | 1,446 tok/s | 243 tok/s | 126 tok/s | 117 tok/s |
+| Decode | 60 tok/s | 37 tok/s | 11 tok/s | 10 tok/s (about 8 in long agent sessions) |
+
+Nemotron decodes at about 20 tok/s.
+
+- **Nemotron:** its results swing more than the Qwens'. It solved some hard
+  tasks and missed some easy ones.
+- **Inkling:** too slow on this card. Three of its five failures were
+  timeouts, including fix-git, which the other models solved in 1–5 min.
+- **Mellum:** the fastest model, but with only 2.5B active parameters it
+  failed easy tasks quickly or looped until the timeout. Satyrn's fine-tune
+  targets Python 3.15 knowledge and has no RL stage in v0.2.0.
 
 This is one trial per task, so treat a gap of 1–2 tasks as a lead, not a firm
-result. Both of Qwen4's timeouts were on long tasks, where its slower decode
-counts most. Raw jobs are in `/mnt/data/pi_sandbox-run-20261202/jobs-coding/`.
+result. Raw jobs are in `/mnt/data/pi_sandbox-run-20261202/jobs-coding/`.
 
-## Recommended models (P53, 8 GB GPU, as of 2026-12-06)
+### Setup notes: Inkling and Mellum on llama.cpp (P53)
+
+The CUDA 12.3 toolkit wouldn't configure with this machine's compilers, and
+CUDA 12.9 fails on the newer glibc headers of Ubuntu 26.04 (`mathcalls.h:
+error: exception`). The fix needs no system change:
+
+1. Make a local copy of CUDA 12.9, with `bin/` and `include/` copied and the
+   other directories linked.
+2. In the copy's `crt/math_functions.h`, add `noexcept (true)` to the
+   declarations of `sinpi`, `sinpif`, `cospi`, `cospif`, `rsqrt` and `rsqrtf`.
+3. Build with g++-14:
+
+```bash
+cmake -S llama.cpp -B llama.cpp/build -DGGML_CUDA=ON -DCMAKE_CUDA_ARCHITECTURES=75 \
+  -DCUDAToolkit_ROOT=$CUDA_LOCAL -DCMAKE_CUDA_COMPILER=$CUDA_LOCAL/bin/nvcc \
+  -DCMAKE_CUDA_HOST_COMPILER=/usr/bin/g++-14 -DCMAKE_C_COMPILER=gcc-14 -DCMAKE_CXX_COMPILER=g++-14
+cmake --build llama.cpp/build -j16 --target llama-server llama-bench
+```
+
+**Inkling** (`unsloth/Inkling-2-Mini-GGUF`, `UD-Q4_K_M`, 16.6 GB):
+
+- **Fix needed:** it requires llama.cpp PR #33256 (commit `cebe437`).
+  Mainline asks for a 5.5–6.8 GB buffer for the looped layers at any
+  micro-batch, so it runs out of memory on 8 GB.
+- **Best short-context split:** `-ncmoe 16`, at 13.7 tok/s.
+- **For 64k context:** use `-ncmoe 20` with an 8-bit KV cache:
+
+```bash
+llama-server -m Inkling-2-Mini-UD-Q4_K_M.gguf -ngl 99 -ncmoe 20 -ub 256 -fa on \
+  -c 65536 -ctk q8_0 -ctv q8_0 --jinja
+```
+
+**Mellum** (`satyrn-ai/Mellum2.1-12B-A2.5B-Thinking-v0.2.0-GGUF`, Q4_K_M,
+8 GB) runs on mainline llama.cpp and uses 7.1 GB of the GPU:
+
+```bash
+llama-server -m Mellum2.1-12B-A2.5B-Thinking.Q4_K_M.gguf -ngl 99 -ncmoe 8 -fa on -c 65536 --jinja
+```
+
+For Terminal-Bench, bind the server to `--host 172.17.0.1 --port 8080` and run
+`ENDPOINT=http://172.17.0.1:8080 bench/terminal-bench.sh pi <alias> …`.
+
+## Recommended models (P53, 8 GB GPU, as of 2026-12-07)
 
 | Use case | Model (pi id) | Why |
 |---|---|---|
 | Everyday interactive work in Emacs (`SPC o p`) | `local-ollama/qwen3.6-35b-64k` | Fits on the GPU at 37 tok/s with a 19 s load. Reliable on short edits, git chores and small scripts. |
-| Harder multi-step coding you can leave running (`SPC o M`) | `local-ollama/qwen4-35b-64k` | Solved 6/9 Terminal-Bench tasks against 4/9, at 11 tok/s and a 73 s load. Needs ollama ≥ 0.40.21. |
+| Harder multi-step coding you can leave running (`SPC o M`) | `local-ollama/qwen4-35b-64k` | Best score: 6/9 Terminal-Bench tasks, at 11 tok/s and a 73 s load. Needs ollama ≥ 0.40.21. |
 | Long tasks under a deadline | `local-ollama/qwen3.6-35b-64k` | Qwen4 ran out of time on both long tasks. Qwen3.6 finished cobol-modernization in 20 min. |
-| Second opinion when the Qwens get stuck | `local-ollama/nemotron-3.5-lightning-64k` | 5/9 on Terminal-Bench, at about 20 tok/s. It passed the two tasks the Qwens found hardest (cancel-async-tasks, which no other model passed, and cobol-modernization), but timed out on pypi-server, which both Qwens solved in 3 min. Earlier runs: reliable executor, weaker analyst. |
+| Second opinion when the Qwens get stuck | `local-ollama/nemotron-3.5-lightning-64k` | 5/9 at about 20 tok/s. It passed cobol-modernization and cancel-async-tasks, which Qwen4 failed, but timed out on pypi-server, which both Qwens solved in 3 min. Earlier runs: reliable executor, weaker analyst. |
 
 Not recommended here:
 
-- **Inkling2 Mini:** it doesn't fit on the GPU until llama.cpp PR #33256 lands.
-- **Qwen3.8-27B:** dense, at 5.6 on Terminal-Bench 4.1. Dropped.
+- **Inkling2 Mini:** 4/9. It needs an unmerged llama.cpp fix and gets about
+  8 tok/s on this card, so it timed out even on easy tasks. Qwen4 is as fast
+  and passed more.
+- **Satyrn Mellum2.1-12B-A2.5B v0.2.0:** 2/9. It's very fast, at 60 tok/s,
+  but too weak for agent work. It might suit quick Python questions; that
+  wasn't tested.
+- **Qwen3.8-27B and its Satyrn fine-tune:** dense and slow on this machine,
+  and the base model scored 5.6 on Terminal-Bench 4.1. Not tested.
+- **Poolside Laguna-S-2.1 (cited in Mozilla's llamafile notes):** 118B MoE
+  with 8B active, about 65–70 GB, and mostly on the CPU here. Expected to be
+  the slowest. Not tested.
 
 The Emacs default stays Qwen3.6. Pick Qwen4 from `SPC o M`.

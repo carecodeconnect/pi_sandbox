@@ -58,6 +58,23 @@ line to an existing Doom config, and installs the tools with
 | `SPC c r` | rename |
 | `SPC m f` | format the buffer with Ruff |
 
+## Project sidebar and icons
+
+| Key | Action |
+|---|---|
+| `SPC o e` | open or close the project sidebar (treemacs) |
+| `SPC o E` | show the current file in the sidebar |
+
+Doom's usual key for the sidebar, `SPC o p`, starts pi in this config, so the sidebar
+is on `SPC o e`. In the sidebar: `RET` opens, `TAB` expands a folder, `c f` and `c d`
+create a file or folder, `R` renames, `d` deletes, `q` closes.
+
+Icons come from two font sets, installed by `install/emacs-doom.sh` into
+`~/.local/share/fonts`: nerd-icons (`M-x nerd-icons-install-fonts`), which Doom uses
+for the sidebar, modeline and completion lists, and all-the-icons
+(`M-x all-the-icons-install-fonts`), for packages that still ask for it. Restart Emacs
+after the fonts are first installed.
+
 ## Git: Magit
 
 Magit is part of this Doom config (`magit` under `:tools` in `init.el`), so there is

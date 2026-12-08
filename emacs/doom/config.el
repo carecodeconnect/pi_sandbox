@@ -128,3 +128,12 @@
 
 ;; Voice: dictate with whisper.el, SPC o v (build with install/whisper-el.sh)
 (load! "voice-local")
+
+;; Sidebar (SPC o e) and emoji images
+(load! "ui-local")
+
+;; Go, Rust, TypeScript and web: language servers and test keys
+(load! "lang-local")
+
+;; Data science files: code cells, CSV, Quarto
+(load! "ds-local")

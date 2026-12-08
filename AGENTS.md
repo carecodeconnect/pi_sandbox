@@ -17,3 +17,18 @@ data.
 When asked to create, modify, or run something, **actually call** the `write` /
 `edit` / `bash` tools — do not print a tool call as a text/JSON code block or
 describe what you "would" do. Act, don't narrate.
+
+## Markdown or HTML
+
+Store Markdown, show HTML.
+
+- **Markdown** for anything kept in git or read by another agent: plans, tasks,
+  journals, decisions, instructions, commit and PR text, and short answers in chat.
+- **HTML** for results a person looks at: plots, tables, reports, status. Make it
+  with code (`ds/src/penguins_demo/render.py`, `scripts/ds-status --html`). Do not
+  write HTML by hand: it costs several times the tokens of Markdown.
+- Every HTML page: one file or one folder, its own styles, a viewport tag so it
+  fits a phone, no scripts, nothing loaded from the network.
+  `penguins_demo.htmlrules.problems()` checks this and the tests run it.
+- Generated pages go in `ds/gallery/`, which is not committed.
+- When an ML task ends, show the result page in the thread, or give its path.

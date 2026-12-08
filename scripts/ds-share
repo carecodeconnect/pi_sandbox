@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# Publish the data science pages to your own tailnet over HTTPS, so they open on the
+# phone (in T3 Code's browser tab or any browser). Nothing is exposed to the internet.
+# The marimo notebook has no token: every device on your tailnet can run code in it.
+#   scripts/ds-share         marimo :2718, MLflow :5000, gallery :8765 (if ds/gallery/penguins exists)
+#   scripts/ds-share off     stop sharing
+# Needs: scripts/ds-serve running, Tailscale HTTPS enabled for the tailnet.
+set -euo pipefail
+repo="$(cd "$(dirname "$0")/.." && pwd)"
+command -v tailscale >/dev/null || { echo "tailscale not found" >&2; exit 1; }
+ports=(2718 5000 8765)
+if [ "${1:-}" = off ]; then
+  for p in "${ports[@]}"; do tailscale serve --https="$p" off >/dev/null 2>&1 || true; done
+  tmux kill-session -t gallery 2>/dev/null || true
+  echo "sharing stopped"; exit 0
+fi
+name="$(tailscale status --self --json | sed -n 's/.*"DNSName": *"\([^"]*\)\.".*/\1/p' | head -1)"
+[ -n "$name" ] || { echo "no tailnet name; is Tailscale up?" >&2; exit 1; }
+if [ -d "$repo/ds/gallery/penguins" ] && ! tmux has-session -t =gallery 2>/dev/null; then
+  "$repo/scripts/tmux-run" gallery python3 -m http.server 8765 --bind 127.0.0.1 \
+    --directory "$repo/ds/gallery/penguins" >/dev/null
+fi
+for p in "${ports[@]}"; do
+  curl -sf -o /dev/null "http://127.0.0.1:$p/" || { echo "nothing on 127.0.0.1:$p, skipped"; continue; }
+  tailscale serve --bg --https="$p" "http://127.0.0.1:$p" >/dev/null
+  echo "https://$name:$p"
+done

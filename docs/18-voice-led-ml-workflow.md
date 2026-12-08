@@ -227,7 +227,7 @@ Checked on 2026-12-08 in T3 Code on the phone:
 | A. Live notebook and MLflow on `localhost` | `http://127.0.0.1:2718`, `http://127.0.0.1:5000` | did not load: the phone cannot reach the P53's localhost |
 | B. Static gallery on `localhost` | `http://127.0.0.1:8765` | did not load, same reason |
 | C. In the thread | the agent shows the plots and tables inline in its reply | works, readable |
-| D. Over the tailnet | `scripts/ds-share`, then the `https://<machine>.<tailnet>.ts.net` addresses it prints | pages answer from the P53; phone check still to do |
+| D. Over the tailnet | `scripts/ds-share`, then the `https://<machine>.<tailnet>.ts.net` addresses it prints; `:8765` opens the status page with links to the results | pages answer from the P53; phone check still to do |
 
 Route C needs nothing: ask the agent to show the gallery. Route D publishes the three
 pages to your own tailnet over HTTPS with `tailscale serve`; nothing is reachable from
@@ -236,6 +236,31 @@ so while sharing is on every device on your tailnet can run code in it.
 
 Each plot and table carries two or three sentences saying what it shows and why it
 is there (`src/penguins_demo/explain.py`), in the gallery and in the notebook.
+
+## Markdown or HTML
+
+The rule is "store Markdown, show HTML", and the repo `AGENTS.md` gives it to every agent.
+
+| What | Format | Why |
+|---|---|---|
+| OpenSpec proposal, spec, tasks | Markdown | kept in git, reviewed as diffs, read by agents |
+| skore journal and design notes | Markdown | the decision log |
+| `AGENTS.md`, skills, docs | Markdown | agent instructions |
+| Short answers in a thread | Markdown | cheap; a small table is enough for a few numbers |
+| Plots and tables | HTML and PNG, from plotnine and Great Tables | for people; readable on the phone |
+| Result page | `ds/gallery/<name>/report.html`, one file with everything embedded | to show in a thread or send |
+| Status | `ds/gallery/index.html`, from `scripts/ds-status --html` | one page for phone and desk |
+
+HTML is always made by code, never written out by a model: it takes two to four times
+the output of Markdown, which a local model with a 64k context cannot spare. Every
+page carries its own styles, fits a phone, runs no scripts and loads nothing from
+the network; `penguins_demo.htmlrules` checks that, and the tests and the container
+run it. Generated pages are not committed. The one exception is the skrub data
+report in `ds/data_analysis/`, which the skore skills ask to keep with the analysis.
+
+`scripts/ds-status` prints the plan progress, the experiments, the MLflow counts,
+the running services and the benchmark on one screen. `scripts/ds-share` puts the
+same thing, as a page, at the front of the gallery address.
 
 ## Agent traces
 

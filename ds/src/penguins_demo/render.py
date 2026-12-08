@@ -3,8 +3,11 @@
     python -m penguins_demo.render OUT_DIR
 
 Reads the stored evaluation reports, so the experiments must have run first.
+Two pages come out: `index.html`, which links to each plot and table file, and
+`report.html`, one file with everything embedded, to show in a thread or send.
 """
 
+import base64
 import sys
 from pathlib import Path
 
@@ -44,7 +47,7 @@ PAGE = """<!doctype html>
 
 
 def render(out_dir: Path) -> list[Path]:
-    """Write the figures, tables and index page. Returns the files written, index last."""
+    """Write the figures, tables, single-file report and index. Returns the files, index last."""
     out_dir.mkdir(parents=True, exist_ok=True)
     frame = load_penguins()
     scores = collect_scores()
@@ -60,6 +63,7 @@ def render(out_dir: Path) -> list[Path]:
     written: list[Path] = []
     links: list[str] = []
     sections: list[str] = []
+    inline_sections: list[str] = []
     for key, item in items.items():
         title, why = EXPLAINERS[key]
         if isinstance(item, GT):
@@ -68,15 +72,26 @@ def render(out_dir: Path) -> list[Path]:
         else:
             path = plots.save_png(item, out_dir / f"{_slug(title)}.png")
             shown = f'<img src="{path.name}" alt="{title}">'
+            embedded = base64.b64encode(path.read_bytes()).decode("ascii")
+            shown_inline = f'<img src="data:image/png;base64,{embedded}" alt="{title}">'
         written.append(path)
         links.append(f'<li><a href="{path.name}">{title}</a></li>')
-        sections.append(f'<h2>{title}</h2>\n<p class="why">{why}</p>\n{shown}')
+        heading = f'<h2>{title}</h2>\n<p class="why">{why}</p>\n'
+        sections.append(heading + shown)
+        inline_sections.append(heading + (shown if isinstance(item, GT) else shown_inline))
 
     best = scores.sort("macro_f1", descending=True).row(0, named=True)
     summary = (
         f"{frame.height} penguins, three species. Best model: {best['model']}, "
         f"macro F1 {best['macro_f1']:.3f} ± {best['macro_f1_std']:.3f} over 5 folds."
     )
+    report = out_dir / "report.html"
+    report.write_text(
+        PAGE.format(summary=summary, links="", sections="\n".join(inline_sections)),
+        encoding="utf-8",
+    )
+    written.append(report)
+    links.append('<li><a href="report.html">Everything in one file</a></li>')
     index = out_dir / "index.html"
     index.write_text(
         PAGE.format(summary=summary, links="\n".join(links), sections="\n".join(sections)),

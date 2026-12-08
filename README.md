@@ -283,6 +283,7 @@ are a worked example. Full notes are in
    - Notebook with plots and tables: `http://127.0.0.1:2718`
    - Runs, metrics and stored reports: `http://127.0.0.1:5000`, experiment `penguins`
    - History and decisions: `ds/journal/JOURNAL.md`
+   - Everything on one screen: `scripts/ds-status` (add `--html` for a page)
    - On the phone: ask the agent to show the plots and tables in the thread, or run
      `scripts/ds-share` to publish the three pages to your own tailnet over HTTPS
      (`scripts/ds-share off` stops it).
@@ -303,6 +304,10 @@ are a worked example. Full notes are in
 
 To see what the agents did, `./install/agent-traces.sh` records each Claude Code,
 OpenCode and pi session as a trace in the same MLflow server (experiment `agents`).
+
+Plans, journals and instructions are Markdown; results for people are HTML made by
+code, in one self-contained page (`ds/gallery/penguins/report.html`). See
+[docs/18](docs/18-voice-led-ml-workflow.md#markdown-or-html).
 
 Plots use plotnine with `theme_grey` and tables use Great Tables; both live in
 `ds/src/penguins_demo/` so the notebook, the tests and the container share one

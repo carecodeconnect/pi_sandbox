@@ -193,7 +193,7 @@ reference solutions pass 34/34.
 | Qwen4-35B-A3B | 4/34 (12%) | 2 | |
 | Nemotron 3.5 Lightning | 1/8 | 2 | stopped by hand after 8 tasks; too slow |
 | Satyrn Mellum2.1 | 0/34 | 4 | |
-| Inkling2 Mini | 1/3 so far | 1 | still running when this was written |
+| Inkling2 Mini | 2/15 | 5 | stopped by hand after 15 tasks; about 27 minutes a task |
 
 Most failures are not crashes or timeouts. The model writes working code
 whose interface differs from what the hidden tests expect. In `grade-school`,
@@ -215,7 +215,7 @@ numbers aren't measuring the same thing:
 | Qwen3.6-35B-A3B, Aider Polyglot | Community runs over all 225 tasks: 30.2% first try and 52.0% second try (Unsloth quant); 62.2% (Q8, MacBook); 78.7% (setup not stated). | 15/34 first try, Python only |
 | Qwen4-35B-A3B | Vendor: 21.2 on Terminal-Bench 4.1. No Aider Polyglot figure found. | 6/9 TB 2.0 subset; 4/34 Python |
 | Nemotron 3.5 Lightning | NVIDIA: 24.6 on Terminal-Bench 2.1 (BF16), against 44.4 for Qwen3.6. | 5/9 TB 2.0 subset; 1/8 Python |
-| Inkling2 Mini | 71.6 on Terminal-Bench 2.1, in pi 0.83. | 4/9 TB 2.0 subset |
+| Inkling2 Mini | 71.6 on Terminal-Bench 2.1, in pi 0.83. | 4/9 TB 2.0 subset; 2/15 Python |
 | Satyrn Mellum2.1 | None published. | 2/9; 0/34 Python |
 
 Why they differ, most important first:

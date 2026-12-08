@@ -1,0 +1,261 @@
+#!/usr/bin/env python3
+"""One-screen status of the data science workflow, as text or as a web page.
+
+    scripts/ds-status              print to the terminal
+    scripts/ds-status --html       also write ds/gallery/index.html (served by scripts/ds-share)
+    scripts/ds-status --html FILE  write the page somewhere else
+
+It reads what is already on the machine: the OpenSpec task lists, the skore journal,
+the local MLflow server, the tmux sessions and the benchmark folder. Standard library
+only, so it runs without the ds environment. The page follows the repo's HTML rules:
+one file, no scripts, nothing fetched, readable on a phone.
+"""
+
+import datetime
+import html
+import json
+import pathlib
+import re
+import subprocess
+import sys
+import urllib.request
+
+REPO = pathlib.Path(__file__).resolve().parent.parent
+MLFLOW = "http://127.0.0.1:5000"
+SESSIONS = {"t3": "T3 Code server", "ds": "MLflow and notebook", "gallery": "gallery"}
+
+
+def run(*command: str) -> str:
+    try:
+        done = subprocess.run(command, capture_output=True, text=True, timeout=20, cwd=REPO)
+    except (OSError, subprocess.TimeoutExpired):
+        return ""
+    return done.stdout
+
+
+def plans() -> list[list[str]]:
+    """Each open OpenSpec change with its ticked and total task counts."""
+    rows = []
+    for tasks in sorted((REPO / "openspec" / "changes").glob("*/tasks.md")):
+        if tasks.parent.name == "archive":
+            continue
+        text = tasks.read_text(encoding="utf-8")
+        done = len(re.findall(r"^- \[[xX]\]", text, flags=re.M))
+        total = done + len(re.findall(r"^- \[ \]", text, flags=re.M))
+        state = "complete, not archived" if total and done == total else "in progress"
+        rows.append([tasks.parent.name, f"{done} of {total}", state])
+    return rows
+
+
+def journal() -> tuple[list[list[str]], list[list[str]]]:
+    """The journal's status lines and its history of experiments."""
+    path = REPO / "ds" / "journal" / "JOURNAL.md"
+    if not path.exists():
+        return [], []
+    text = path.read_text(encoding="utf-8")
+
+    def table(heading: str) -> list[list[str]]:
+        match = re.search(rf"^## {heading}\n(.*?)(?=^## |\Z)", text, flags=re.M | re.S)
+        if not match:
+            return []
+        lines = [line for line in match.group(1).splitlines() if line.startswith("|")]
+        cells = [[cell.strip() for cell in line.strip("|").split("|")] for line in lines[2:]]
+        return [row for row in cells if any(row)]
+
+    status = [row[:2] for row in table("Status") if len(row) >= 2]
+    history = [[row[0], row[1], row[2], row[3]] for row in table("History") if len(row) >= 4]
+    return status, history
+
+
+def mlflow() -> list[list[str]]:
+    """Run and trace counts for each MLflow experiment, if the server answers."""
+
+    def call(path: str, body: dict | None = None) -> dict:
+        data = json.dumps(body).encode() if body is not None else None
+        request = urllib.request.Request(
+            MLFLOW + path, data=data, headers={"Content-Type": "application/json"}
+        )
+        with urllib.request.urlopen(request, timeout=5) as answer:
+            return json.load(answer)
+
+    try:
+        found = call("/api/2.0/mlflow/experiments/search", {"max_results": 50})
+    except (OSError, ValueError):
+        return []
+    rows = []
+    for experiment in found.get("experiments", []):
+        ident, name = experiment["experiment_id"], experiment["name"]
+        if name == "Default" or name.startswith("__"):
+            continue
+        try:
+            runs = call(
+                "/api/2.0/mlflow/runs/search", {"experiment_ids": [ident], "max_results": 500}
+            ).get("runs", [])
+            reports = sum(
+                1
+                for one in runs
+                if not any(
+                    tag["key"] == "mlflow.parentRunId" for tag in one["data"].get("tags", [])
+                )
+            )
+            traces = len(
+                call(f"/api/2.0/mlflow/traces?experiment_ids={ident}&max_results=200").get(
+                    "traces", []
+                )
+            )
+        except (OSError, ValueError, KeyError):
+            reports, traces = 0, 0
+        rows.append([name, str(reports), str(traces)])
+    return rows
+
+
+def services() -> list[list[str]]:
+    running = set(run("tmux", "ls", "-F", "#{session_name}").split())
+    return [
+        [label, "running" if name in running else "stopped"] for name, label in SESSIONS.items()
+    ]
+
+
+def benchmark() -> list[list[str]]:
+    lines = run("bash", "bench/status.sh").splitlines()
+    rows = []
+    for line in lines:
+        if line.startswith("running:"):
+            now = line.removeprefix("running:").strip()
+            rows.append([f"running now: {now}", "", "", ""])
+        parts = line.split()
+        if len(parts) == 4 and "/" in parts[2] and parts[1].isdigit():
+            rows.append(parts)
+    return rows
+
+
+def git() -> list[list[str]]:
+    branch = run("git", "branch", "--show-current").strip()
+    changed = len(run("git", "status", "--short").splitlines())
+    last = run("git", "log", "-1", "--format=%h %s").strip()
+    return [["Branch", branch], ["Uncommitted files", str(changed)], ["Last commit", last]]
+
+
+def strip_markdown(text: str) -> str:
+    text = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", text)
+    return text.replace("`", "")
+
+
+SECTIONS = [
+    ("Plan", "OpenSpec changes and how many of their tasks are ticked.",
+     ["Change", "Tasks done", "State"], plans),
+    ("Experiments", "Each model tried so far, from the skore journal.",
+     ["Experiment", "What it tests", "State", "Result"], lambda: journal()[1]),
+    ("Project", "Where the machine-learning work stands, from the journal.",
+     ["", ""], lambda: journal()[0]),
+    ("MLflow", "Stored model reports and recorded agent sessions.",
+     ["Experiment", "Reports", "Agent traces"], mlflow),
+    ("Services", "Background sessions on this machine.", ["Service", "State"], services),
+    ("Benchmark", "Local-model benchmark runs: passed, done and timeouts.",
+     ["Run", "Passed", "Done", "Timeouts"], benchmark),
+    ("Code", "The repository.", ["", ""], git),
+]  # fmt: skip
+
+PAGE = """<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pi_sandbox: data science status</title>
+<style>
+  body {{ font-family: system-ui, sans-serif; margin: 0 auto; max-width: 720px; padding: 12px;
+         line-height: 1.4; color: #222; background: #fff; }}
+  h1 {{ font-size: 1.4rem; margin-bottom: 0; }} h2 {{ font-size: 1.1rem; margin: 1.6rem 0 0; }}
+  p {{ color: #444; margin: 2px 0 8px; }}
+  .wrap {{ overflow-x: auto; }}
+  table {{ border-collapse: collapse; width: 100%; font-size: 0.95rem; }}
+  th, td {{ text-align: left; padding: 6px 8px; border-bottom: 1px solid #ddd;
+            vertical-align: top; }}
+  th {{ border-bottom: 2px solid #999; }}
+  li {{ margin: 4px 0; }}
+</style>
+</head>
+<body>
+<h1>Data science status</h1>
+<p>As of {when}, on this machine. Regenerate with <code>scripts/ds-status --html</code>.</p>
+{links}
+{sections}
+</body>
+</html>
+"""
+
+
+def as_text(tables: list) -> str:
+    out = [f"ds status, {datetime.datetime.now():%a %d %b %H:%M}"]
+    for title, _why, header, rows in tables:
+        out.append(f"\n{title}")
+        if not rows:
+            out.append("  nothing to show")
+            continue
+        widths = [
+            min(60, max(len(str(row[i])) for row in [header, *rows])) for i in range(len(header))
+        ]
+        for row in ([header] if any(header) else []) + rows:
+            out.append(
+                "  "
+                + "  ".join(
+                    str(c)[:60].ljust(w) for c, w in zip(row, widths, strict=False)
+                ).rstrip()
+            )
+    return "\n".join(out)
+
+
+def as_html(tables: list, out_path: pathlib.Path) -> str:
+    parts = []
+    for title, why, header, rows in tables:
+        body = (
+            "".join(
+                "<tr>" + "".join(f"<td>{html.escape(str(cell))}</td>" for cell in row) + "</tr>"
+                for row in rows
+            )
+            or f'<tr><td colspan="{len(header)}">nothing to show</td></tr>'
+        )
+        head = (
+            "<tr>" + "".join(f"<th>{html.escape(cell)}</th>" for cell in header) + "</tr>"
+            if any(header)
+            else ""
+        )
+        parts.append(
+            f"<h2>{html.escape(title)}</h2>\n<p>{html.escape(why)}</p>\n"
+            f'<div class="wrap"><table>{head}{body}</table></div>'
+        )
+    pages = [
+        (folder.name, page)
+        for folder in sorted(out_path.parent.iterdir())
+        if folder.is_dir()
+        for page in ("report.html", "index.html")
+        if (folder / page).exists()
+    ]
+    links = ""
+    if pages:
+        items = "".join(
+            f'<li><a href="{html.escape(name)}/{page}">{html.escape(name)}: '
+            f"{'everything in one page' if page == 'report.html' else 'plots and tables'}</a></li>"
+            for name, page in pages
+        )
+        links = f"<h2>Results</h2>\n<p>Plots and tables from finished work.</p>\n<ul>{items}</ul>"
+    when = f"{datetime.datetime.now():%A %d %B %Y, %H:%M}"
+    return PAGE.format(when=when, links=links, sections="\n".join(parts))
+
+
+def main() -> None:
+    tables = [
+        (title, why, header, [[strip_markdown(str(cell)) for cell in row] for row in make()])
+        for title, why, header, make in SECTIONS
+    ]
+    print(as_text(tables))
+    if "--html" in sys.argv:
+        after = sys.argv[sys.argv.index("--html") + 1 :]
+        out = pathlib.Path(after[0]) if after else REPO / "ds" / "gallery" / "index.html"
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(as_html(tables, out), encoding="utf-8")
+        print(f"\nwrote {out}")
+
+
+if __name__ == "__main__":
+    main()

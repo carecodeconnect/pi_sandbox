@@ -5,10 +5,54 @@ description = "Data science workspace for local agents: marimo notebooks, MLflow
 requires-python = ">=3.12"
 dependencies = [
     "marimo>=0.26", # 0.26+ has `marimo pair`, which the marimo-pair skill needs
-    "mlflow>=3.0",
+    "mlflow>=3",
     "scikit-learn>=1.5",
     "pandas>=2.2",
     "altair>=5.4",
-    "skore>=0.29",
+    "skore[mlflow]>=0.29",
     "skrub>=0.12",
+    "polars>=2.2.0",
+    "plotnine>=0.15.9",
+    "great-tables>=1.2.0",
+    "seaborn>=0.13.2",
 ]
+
+[dependency-groups]
+agent = ["ruff", "ipython", "ipykernel"]
+dev = [
+    "pytest>=9.2.0",
+    "ruff>=0.17.6",
+    "ty==1.3.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/penguins_demo"]
+
+[tool.ruff]
+line-length = 100
+extend-exclude = ["scratch", "gallery"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.ty.src]
+include = ["src", "tests"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+# skore 0.29.1 on PyPI computes no metrics for skrub 0.12 learners (the fold key names
+# changed). This commit fixes it; the cardcast project uses the same pin. Drop when released.
+[tool.uv.sources]
+skore = { git = "https://github.com/probabl-ai/skore", subdirectory = "skore", rev = "a151373d4b4c41e2bd6da680a21a79e7567c1330" }
+
+[tool.ruff.lint.per-file-ignores]
+# Notebook-style scripts end a cell with a bare expression to display it.
+"experiments/*" = ["B018"]
+"notebooks/*" = ["B018"]
+"audit/*" = ["B018", "E501"]
+"data_analysis/*" = ["B018", "E501"]

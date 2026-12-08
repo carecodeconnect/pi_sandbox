@@ -7,6 +7,9 @@ REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 command -v t3 >/dev/null || { echo "t3 not found; run install/t3code.sh" >&2; exit 1; }
 ip=$(tailscale ip -4 2>/dev/null | head -1 || true)
 [ -n "$ip" ] || { echo "no Tailscale address; is Tailscale up?" >&2; exit 1; }
+# Agent traces to the local MLflow server, if install/agent-traces.sh has been run.
+# shellcheck disable=SC1091
+[ -f "$REPO_ROOT/config/agent-traces.env" ] && . "$REPO_ROOT/config/agent-traces.env"
 "$REPO_ROOT/scripts/tmux-run" t3 env DO_NOT_TRACK=1 T3CODE_TELEMETRY_ENABLED=false \
   t3 serve --host "$ip" --port "${T3CODE_PORT:-3773}" --no-browser "${1:-$REPO_ROOT}"
 # The tmux-run log records the pairing QR code printed at startup; keep it private.

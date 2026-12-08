@@ -244,7 +244,69 @@ pi in `ds/`; it finds three sets of skills:
 to the local MLflow server, never to Skore Hub, and the harness doesn't
 commit or push by itself. `ds/notebooks/starter.py` trains a random forest on
 iris with two sliders and logs each run to MLflow. Both servers listen on
-localhost only.
+localhost only. `scripts/ds-serve` turns MLflow's usage telemetry off (`MLFLOW_DISABLE_TELEMETRY=true`); see [docs/18](docs/18-voice-led-ml-workflow.md#telemetry).
+
+#### Using it: one ML project from start to finish
+
+The steps below were run once on the Palmer penguins dataset; its files in `ds/`
+are a worked example. Full notes are in
+[docs/18](docs/18-voice-led-ml-workflow.md#test-run-palmer-penguins).
+
+1. **Start the services**, kept running in tmux:
+
+   ```bash
+   scripts/tmux-run ds scripts/ds-serve notebooks/penguins.py   # or your own notebook
+   ```
+
+2. **Plan before any code.** In an agent started in `ds/` (pi, OpenCode or Claude
+   Code), say what you want: `/openspec-propose predict species from
+   data/penguins.parquet, compare logistic regression with gradient boosting`.
+   Check the target, metric, validation scheme and baseline in the proposal.
+
+3. **Build.** `/openspec-apply-change`. The agent works through the skore skills
+   in order, and each step leaves a file you can read:
+
+   | Step | Skill | What it leaves |
+   |---|---|---|
+   | Explore | `explore-ml-data` | `data_analysis/data_analysis.md`, a skrub table report |
+   | Frame | `frame-ml-problem` | the decisions table in `journal/JOURNAL.md` |
+   | Design | `model-ml-pipeline` | `journal/NN_name.md`, which you approve |
+   | Build | `build-ml-pipeline` | a learner in `src/<package>/pipeline.py`, `experiments/NN_name.py` |
+   | Smoke test | `smoke-test-ml-pipeline` | `tests/smoke/test_NN_name.py` |
+   | Evaluate | `evaluate-ml-pipeline` | a skore report, stored as an MLflow run |
+   | Audit | `audit-ml-pipeline` | `audit/NN_name.py`, findings in the design note |
+
+   The skills ask for approval before each design and each evaluation. Approving
+   all planned models in one answer is fine.
+
+4. **Look at the results.**
+   - Notebook with plots and tables: `http://127.0.0.1:2718`
+   - Runs, metrics and stored reports: `http://127.0.0.1:5000`, experiment `penguins`
+   - History and decisions: `ds/journal/JOURNAL.md`
+   - On the phone: ask the agent to show the plots and tables in the thread, or run
+     `scripts/ds-share` to publish the three pages to your own tailnet over HTTPS
+     (`scripts/ds-share off` stops it).
+
+5. **Check the code.** `cd ds && scripts/check` runs ruff, ty and pytest,
+   including the smoke tests.
+
+6. **Prove it runs from a clean environment.** The container runs the checks and
+   the experiments with no network, then writes every plot and table to
+   `ds/gallery/penguins/`:
+
+   ```bash
+   cd ds && docker build -t ds-penguins .
+   docker run --rm --network none -v "$PWD/gallery/penguins:/out" ds-penguins
+   ```
+
+7. **File it.** `/openspec-archive-change`.
+
+To see what the agents did, `./install/agent-traces.sh` records each Claude Code,
+OpenCode and pi session as a trace in the same MLflow server (experiment `agents`).
+
+Plots use plotnine with `theme_grey` and tables use Great Tables; both live in
+`ds/src/penguins_demo/` so the notebook, the tests and the container share one
+copy. Known problems and their fixes are listed in `ds/AGENTS.md`.
 
 ### Tools around the agents: tmux, AgentsView, OpenSpec
 

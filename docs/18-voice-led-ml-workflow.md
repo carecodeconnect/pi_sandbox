@@ -12,8 +12,11 @@ voice ──► T3 Code (phone) or Emacs agent-shell (laptop)
                               └─► marimo notebook (plots, tables) + MLflow UI (runs)
 ```
 
-Status on 2026-12-08: each part is installed and checked on its own. The
-whole chain has not yet been run end to end on a local model.
+Status on 2026-12-08: the chain has been run end to end once, from Claude Code on
+the CPU, on the Palmer penguins dataset (see [the test run](#test-run-palmer-penguins)).
+It has not yet been run on a local model. On the phone, results shown in the thread
+are readable; pages on `localhost` are not reachable, so `scripts/ds-share` publishes
+them to the tailnet.
 
 ## The parts
 
@@ -140,6 +143,116 @@ It opens the same `ds/` project, uv environment and MLflow runs. marimo
 notebooks open there as plain Python files or in the VS Code-style
 notebook editor, not Positron's own. Whether Posit Assistant can use the
 local Ollama models is untested.
+
+## Telemetry
+
+Everything in this workflow that reports usage to its vendor is switched off:
+
+| Tool | Default | How it is switched off here |
+|---|---|---|
+| T3 Code | on | `scripts/t3-serve` sets `T3CODE_TELEMETRY_ENABLED=false` |
+| OpenSpec | on | `install/agent-tools.sh` sets `telemetry.enabled false` |
+| MLflow | on | `scripts/ds-serve` sets `MLFLOW_DISABLE_TELEMETRY=true` |
+
+MLflow needs care. It sends usage telemetry unless `MLFLOW_DISABLE_TELEMETRY=true`
+or `DO_NOT_TRACK=true` is set, and it ignores `DO_NOT_TRACK=1`, the value
+`scripts/t3-serve` passes on to agents. `scripts/ds-serve` therefore exports both
+variables, so the MLflow server and the marimo kernel have them. Code that talks to
+MLflow outside that script must set the variable itself: `penguins_demo` does so on
+import, and `ds/Dockerfile` sets it for the container. To check a running process:
+
+```bash
+tr '\0' '\n' < /proc/$(pgrep -f 'mlflow server' | head -1)/environ | grep -E 'TELEMETRY|DO_NOT_TRACK'
+cd ds && uv run python -c "from mlflow.telemetry.utils import is_telemetry_disabled as d; print(d())"
+```
+
+The second command prints `False` in a bare shell: export the variable first, or
+import the project package before MLflow.
+
+This is separate from *monitoring* the models, which stays on the machine:
+MLflow tracks the ML runs and skore stores its evaluation reports there; AgentsView
+(`install/agent-tools.sh`) reads the agents' session files for tokens, tools and
+errors, and agent traces go to MLflow (see [Agent traces](#agent-traces)).
+
+## Test run: Palmer penguins
+
+Run on 2026-12-08 from Claude Code, planned and tracked with OpenSpec
+(`openspec/changes/penguins-workflow-test/`). Everything is in `ds/`.
+
+| Step | Tool | Result |
+|---|---|---|
+| Data | polars, from the copy bundled with plotnine | `data/penguins.parquet`, 344 rows, 11 incomplete |
+| Explore | skore skill `explore-ml-data`, skrub TableReport | `data_analysis/data_analysis.md` |
+| Frame | `frame-ml-problem` | species, macro F1, 5 shuffled folds, in `journal/JOURNAL.md` |
+| Build, smoke test | `build-ml-pipeline`, `smoke-test-ml-pipeline` | `src/penguins_demo/pipeline.py`, `tests/smoke/` |
+| Evaluate | `evaluate-ml-pipeline`, reports stored in MLflow | majority class 0.204, logistic regression 0.988 ± 0.007, gradient boosting 0.980 ± 0.014 |
+| Audit | `audit-ml-pipeline` | `audit/`, findings in each `journal/NN_*.md` |
+| Plots and tables | plotnine `theme_grey`, Great Tables | `src/penguins_demo/plots.py`, `tables.py` |
+| Checks | ruff, ty, pytest | `scripts/check` |
+| Clean run | Docker, no network | `ds/Dockerfile`, output in `ds/gallery/penguins/` |
+| Notebook | marimo through marimo pair | `notebooks/penguins.py` |
+
+To repeat it:
+
+```bash
+scripts/tmux-run ds scripts/ds-serve notebooks/penguins.py   # MLflow and the notebook
+cd ds && scripts/check                                       # lint, format, types, tests
+docker build -t ds-penguins . && docker run --rm --network none \
+  -v "$PWD/gallery/penguins:/out" ds-penguins                # clean run, writes the gallery
+scripts/ds-share                                             # from the repo root: open them on the phone
+```
+
+What got in the way, with the fixes (also in `ds/AGENTS.md`):
+
+- skore 0.29.1 from PyPI computes no metrics for skrub 0.12 learners. `ds/pyproject.toml`
+  pins skore to the upstream commit that fixes it.
+- The skore skills stop until workspace setup is recorded, and the setup skills are
+  not in the packs `install/marimo-mlflow.sh` installs. Installed for this run with
+  `uv run skore skills install setup-ml-project --agent claude-code`. The setup record
+  is in `ds/.skore`, which is gitignored, so a fresh clone has to repeat it.
+- `python -m skore_skills env init` wrote a duplicate table into `pyproject.toml`.
+- The skills allow only a dummy as the named baseline when predicting labels, lock
+  unstratified folds, and do not report macro F1 by default.
+- The skills ask for approval before each design and each evaluation. One question
+  covering all three models was enough.
+- The skills' own data analysis uses seaborn and jupytext files, not plotnine and marimo.
+
+### Viewing on the phone
+
+Checked on 2026-12-08 in T3 Code on the phone:
+
+| Route | What to open | Result |
+|---|---|---|
+| A. Live notebook and MLflow on `localhost` | `http://127.0.0.1:2718`, `http://127.0.0.1:5000` | did not load: the phone cannot reach the P53's localhost |
+| B. Static gallery on `localhost` | `http://127.0.0.1:8765` | did not load, same reason |
+| C. In the thread | the agent shows the plots and tables inline in its reply | works, readable |
+| D. Over the tailnet | `scripts/ds-share`, then the `https://<machine>.<tailnet>.ts.net` addresses it prints | pages answer from the P53; phone check still to do |
+
+Route C needs nothing: ask the agent to show the gallery. Route D publishes the three
+pages to your own tailnet over HTTPS with `tailscale serve`; nothing is reachable from
+the internet, and `scripts/ds-share off` stops it. The marimo notebook has no token,
+so while sharing is on every device on your tailnet can run code in it.
+
+Each plot and table carries two or three sentences saying what it shows and why it
+is there (`src/penguins_demo/explain.py`), in the gallery and in the notebook.
+
+## Agent traces
+
+`./install/agent-traces.sh` records each agent session as a trace in the local MLflow
+server, experiment `agents`: steps, tool calls, tokens and timing. It uses no new
+service.
+
+| Harness | How | Content recorded | Tested |
+|---|---|---|---|
+| Claude Code | MLflow's Claude Code plugin; settings in `.claude/settings.local.json` | prompts, tool input and output | set up; first trace appears when a new session ends |
+| OpenCode | `@mlflow/opencode` plugin in `~/.config/opencode/` | prompts, tool input and output | set up, not yet run |
+| pi | community extension `@desek/pi-opentelemetry`, OTLP over HTTP to MLflow | timing and token counts only, unless opted in | set up, not yet run |
+
+pi reads its settings from `config/agent-traces.env`, which `scripts/t3-serve` sources
+at start, so restart the T3 server once for pi threads started from T3 Code. AgentsView
+still covers tokens, cost and errors per session for all three. Langfuse and a
+separate OpenTelemetry collector were considered and left out: Langfuse needs about
+seven containers and 16 GB of memory, and MLflow already accepts traces.
 
 ## Limits
 

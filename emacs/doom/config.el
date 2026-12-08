@@ -134,3 +134,6 @@
 
 ;; Go, Rust, TypeScript and web: language servers and test keys
 (load! "lang-local")
+
+;; Data science files: code cells, CSV, Quarto
+(load! "ds-local")

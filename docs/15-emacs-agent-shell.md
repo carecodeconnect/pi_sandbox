@@ -95,6 +95,21 @@ server reports a deliberate type error, and the Go, Rust and Python tests run an
 pass from these keys. Jest and the debugger are installed and bound but were not
 run. Format on save is off; add `+onsave` to `format` in `init.el` to turn it on.
 
+## Data science files and pull requests
+
+| Tool | What it does here | Keys |
+|---|---|---|
+| code-cells | Python files split by `# %%` lines (the skore experiment, audit and data-analysis scripts): move between cells, send one to a REPL | `SPC m c n` / `c p` next and previous, `SPC m c e` run |
+| csv-mode | CSV and TSV files shown as aligned columns | `C-c C-a` realign |
+| quarto-mode | `.qmd` documents, Markdown with runnable code chunks | |
+| Forge | pull requests and issues inside Magit (`(magit +forge)`) | in the status buffer: `N` opens the Forge menu, `N f f` fetches |
+| docker | containers and images (`M-x docker`), Dockerfile editing | |
+| gptel | a chat buffer on any model, from Doom's `llm` module | `M-x gptel` |
+
+marimo notebooks are plain Python too, but they are edited through the running
+notebook (the marimo-pair skill), so code-cells stays off in them. Forge needs a
+GitHub token the first time; it asks and stores it through `auth-source`.
+
 ## Project sidebar and icons
 
 | Key | Action |

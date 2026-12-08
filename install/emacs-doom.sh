@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Doom Emacs + agent-shell + pi. Idempotent. Needs emacs, git, node and pi.
 # Fresh machine: installs pinned Doom and this repo's config.
-# Existing Doom config: only adds pi-local.el, python-local.el, voice-local.el, ui-local.el, lang-local.el and their load! lines (with backup);
+# Existing Doom config: only adds pi-local.el, python-local.el, voice-local.el, ui-local.el, lang-local.el, ds-local.el and their load! lines (with backup);
 # never overwrites your init.el, packages.el or config.el.
 set -euo pipefail
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -31,7 +31,7 @@ if [[ ! -e "$DOOMDIR/init.el" ]]; then
   cp "$SRC"/*.el "$DOOMDIR/"
   new_doom=1
 fi
-for f in pi-local python-local voice-local ui-local lang-local; do
+for f in pi-local python-local voice-local ui-local lang-local ds-local; do
   dst="$DOOMDIR/$f.el"
   if [[ "$(readlink -f "$dst" 2>/dev/null)" != "$SRC/$f.el" ]]; then
     if [[ -e "$dst" || -L "$dst" ]]; then mv "$dst" "$dst.backup-$(date +%Y%m%dT%H%M%S)"; fi
@@ -58,13 +58,17 @@ if ! grep -qF '(load! "lang-local")' "$DOOMDIR/config.el"; then
   cp "$DOOMDIR/config.el" "$DOOMDIR/config.el.backup-$(date +%Y%m%dT%H%M%S)"
   printf '\n;; Go, Rust, TypeScript and web: language servers and test keys\n(load! "lang-local")\n' >> "$DOOMDIR/config.el"
 fi
+if ! grep -qF '(load! "ds-local")' "$DOOMDIR/config.el"; then
+  cp "$DOOMDIR/config.el" "$DOOMDIR/config.el.backup-$(date +%Y%m%dT%H%M%S)"
+  printf '\n;; Data science files: code cells, CSV, Quarto\n(load! "ds-local")\n' >> "$DOOMDIR/config.el"
+fi
 # Python language servers for python-local.el: ty, Ruff, and rass to combine them
 if command -v uv >/dev/null; then
   for t in ty ruff rassumfrassum; do uv tool install -q "$t"; done
 else
   echo "warning: uv not found; install ty, ruff and rassumfrassum yourself for Python LSP" >&2
 fi
-for p in shell-maker acp agent-shell eglot-python-preset whisper all-the-icons emojify jest-test-mode; do
+for p in shell-maker acp agent-shell eglot-python-preset whisper all-the-icons emojify jest-test-mode code-cells csv-mode quarto-mode; do
   if ! grep -qE "^\(package! $p[ )]" "$DOOMDIR/packages.el"; then
     grep -E "^\(package! $p[ )]" "$SRC/packages.el" >> "$DOOMDIR/packages.el"
     new_doom=1

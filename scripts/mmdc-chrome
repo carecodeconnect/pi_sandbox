@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# The Mermaid command-line renderer (mmdc), told to use the Chrome already on this
+# machine instead of downloading its own. Takes the same arguments as mmdc.
+#   scripts/mmdc-chrome -i docs/ds-workflow.mmd -o /tmp/ds-workflow.svg
+set -euo pipefail
+command -v mmdc >/dev/null || { echo "mmdc not found: npm install -g @mermaid-js/mermaid-cli" >&2; exit 1; }
+chrome=""
+for c in google-chrome chromium-browser chromium; do
+  if command -v "$c" >/dev/null; then chrome="$(command -v "$c")"; break; fi
+done
+[ -n "$chrome" ] || exec mmdc "$@"
+cfg="$(mktemp)"; trap 'rm -f "$cfg"' EXIT
+printf '{"executablePath":"%s","args":["--no-sandbox","--disable-gpu"]}' "$chrome" > "$cfg"
+mmdc -p "$cfg" "$@"

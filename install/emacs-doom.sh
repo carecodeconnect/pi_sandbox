@@ -68,7 +68,7 @@ if command -v uv >/dev/null; then
 else
   echo "warning: uv not found; install ty, ruff and rassumfrassum yourself for Python LSP" >&2
 fi
-for p in shell-maker acp agent-shell eglot-python-preset whisper all-the-icons emojify jest-test-mode code-cells csv-mode quarto-mode; do
+for p in shell-maker acp agent-shell eglot-python-preset whisper all-the-icons emojify jest-test-mode code-cells csv-mode quarto-mode mermaid-mode feature-mode; do
   if ! grep -qE "^\(package! $p[ )]" "$DOOMDIR/packages.el"; then
     grep -E "^\(package! $p[ )]" "$SRC/packages.el" >> "$DOOMDIR/packages.el"
     new_doom=1

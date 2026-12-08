@@ -1,0 +1,25 @@
+flowchart TD
+    you(["You: speak or type what you want"])
+    front["Phone or desk<br/>T3 Code or Emacs"]
+    agent["Coding agent<br/>pi, OpenCode or Claude Code"]
+    plan["Plan, agreed before any code<br/>OpenSpec proposal, spec and tasks"]
+    accept["Acceptance scenarios in plain words<br/>Given, When, Then"]
+    build["Build the model step by step<br/>explore, frame, build, test, evaluate, audit"]
+    checks["Automatic checks<br/>code style, types, tests, clean-room run"]
+    runs[("Model runs and scores<br/>MLflow")]
+    journal["Decisions and history<br/>journal"]
+    results["Results for people<br/>notebook, plots, tables, status page"]
+    review(["You: review on phone or desk"])
+
+    you --> front --> agent --> plan
+    plan --> accept
+    plan --> build
+    accept --> checks
+    build --> checks
+    build --> runs
+    build --> journal
+    checks --> results
+    runs --> results
+    journal --> results
+    results --> review
+    review -. "change the plan" .-> plan

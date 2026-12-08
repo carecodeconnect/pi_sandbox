@@ -154,6 +154,7 @@ Everything in this workflow that reports usage to its vendor is switched off:
 | T3 Code | on | `scripts/t3-serve` sets `T3CODE_TELEMETRY_ENABLED=false` |
 | OpenSpec | on | `install/agent-tools.sh` sets `telemetry.enabled false` |
 | MLflow | on | `scripts/ds-serve` sets `MLFLOW_DISABLE_TELEMETRY=true` |
+| Dagster | on | `ds/scripts/dagster` uses `ds/dagster_home/dagster.yaml`, which sets `telemetry: enabled: false` |
 
 MLflow needs care. It sends usage telemetry unless `MLFLOW_DISABLE_TELEMETRY=true`
 or `DO_NOT_TRACK=true` is set, and it ignores `DO_NOT_TRACK=1`, the value
@@ -302,6 +303,35 @@ report in `ds/data_analysis/`, which the skore skills ask to keep with the analy
 `scripts/ds-status` prints the plan progress, the experiments, the MLflow counts,
 the running services and the benchmark on one screen. `scripts/ds-share` puts the
 same thing, as a page, at the front of the gallery address.
+
+## Dagster, for work with several dependent steps
+
+[Dagster](https://dagster.io) is an orchestrator: you declare what each step produces
+and what it needs, and it runs the steps in order, records each run and rebuilds only
+what is out of date. The penguins loop does not need it. It is here in its smallest
+form, as a pattern for jobs with many steps or many inputs, such as processing a
+library of books one at a time.
+
+- `ds/orchestration/definitions.py`: three assets (the penguins table, two plots, a
+  summary table) and one check on the table.
+- It is in its own dependency group, `orchestrate`, so the default environment and
+  the container do not install it.
+- `ds/scripts/dagster` runs it with telemetry off. Dagster sends usage telemetry
+  unless `$DAGSTER_HOME/dagster.yaml` says `telemetry: enabled: false`; there is no
+  environment variable. The script points `DAGSTER_HOME` at `ds/dagster_home/`,
+  where that file is committed and everything else is ignored.
+
+```bash
+cd ds
+scripts/dagster asset materialize --select '*' -f orchestration/definitions.py   # run everything
+scripts/dagster asset list -f orchestration/definitions.py
+uv run --group orchestrate pytest tests/test_orchestration.py                    # its two tests
+```
+
+Outputs go to `ds/gallery/dagster/`. The web page with the asset graph is not
+installed; the header of `ds/scripts/dagster` gives the command to try it on
+localhost. Checked on 2026-12-08 with Dagster 1.13.32: the three assets build, the
+check passes, and the instance reports telemetry off.
 
 ## Agent traces
 

@@ -50,3 +50,7 @@ config/agent-traces.env
 
 # marimo session cache
 ds/notebooks/__marimo__/
+
+# Dagster run history and storage; only dagster.yaml is kept
+ds/dagster_home/*
+!ds/dagster_home/dagster.yaml

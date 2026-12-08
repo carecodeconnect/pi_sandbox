@@ -44,3 +44,6 @@ Use the skills for the ML loop, in this order: `frame-ml-problem` →
 - **MLflow telemetry.** MLflow sends usage telemetry unless `MLFLOW_DISABLE_TELEMETRY=true`
   is set; `DO_NOT_TRACK=1` is ignored. `scripts/ds-serve` sets it for the server and
   the notebook. Scripts run on their own must set it too, or import `penguins_demo` first.
+- **Dagster telemetry.** Run Dagster only through `scripts/dagster`, which sets
+  `DAGSTER_HOME` to `dagster_home/`; its `dagster.yaml` turns telemetry off. Running
+  `dagster` directly leaves telemetry on.

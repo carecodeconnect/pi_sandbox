@@ -4,7 +4,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 targets=()
-for t in src tests experiments notebooks/penguins.py; do [ -e "$t" ] && targets+=("$t"); done
+for t in src tests experiments orchestration notebooks/penguins.py; do [ -e "$t" ] && targets+=("$t"); done
 uv run ruff check "${targets[@]}"
 uv run ruff format --check "${targets[@]}"
 uv run ty check

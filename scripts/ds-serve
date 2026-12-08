@@ -3,16 +3,29 @@
 #   scripts/ds-serve [notebook.py]      default: ds/notebooks/starter.py
 #   scripts/tmux-run ds scripts/ds-serve      same, kept running in a tmux session
 # MLflow UI: http://127.0.0.1:5000   marimo: http://127.0.0.1:2718
+# To open them on the phone or another of your devices: scripts/ds-share
 # Then start pi in ds/ (terminal, or SPC o p from a file in ds/) and ask it to work in the
 # notebook or to model a dataset. Skills: marimo-pair, mlflow (.agents/skills/) and the
 # skore-skills harness (ds/.agents/skills/, from install/marimo-mlflow.sh).
 set -euo pipefail
 repo="$(cd "$(dirname "$0")/.." && pwd)"; cd "$repo/ds"
 nb="${1:-notebooks/starter.py}"
+# MLflow sends usage telemetry by default and ignores DO_NOT_TRACK=1 (it wants "true").
+# Turn it off for the server and for the notebook kernel, which inherits this environment.
+export MLFLOW_DISABLE_TELEMETRY=true DO_NOT_TRACK=true
 uv sync -q
+# When this machine is on a tailnet, accept requests that arrive under its tailnet name,
+# so `scripts/ds-share` can publish the pages to your own devices. Both servers still
+# listen on localhost only.
+ts="$(tailscale status --self --json 2>/dev/null | sed -n 's/.*"DNSName": *"\([^"]*\)\.".*/\1/p' | head -1 || true)"
+ml_hosts=(); mo_hosts=()
+if [ -n "$ts" ]; then
+  ml_hosts=(--allowed-hosts "localhost:*,127.0.0.1:*,$ts:5000" --cors-allowed-origins "https://$ts:5000")
+  mo_hosts=(--proxy "$ts:2718" --allow-origins "https://$ts:2718" --allow-origins "http://127.0.0.1:2718")
+fi
 uv run mlflow server --host 127.0.0.1 --port 5000 \
-  --backend-store-uri sqlite:///mlflow.db --artifacts-destination ./mlartifacts >mlflow.log 2>&1 &
+  --backend-store-uri sqlite:///mlflow.db --artifacts-destination ./mlartifacts "${ml_hosts[@]}" >mlflow.log 2>&1 &
 ml=$!; trap 'kill $ml 2>/dev/null' EXIT
 for _ in $(seq 60); do curl -sf http://127.0.0.1:5000/health >/dev/null && break; sleep 1; done
 echo "MLflow: http://127.0.0.1:5000"
-uv run marimo edit "$nb" --host 127.0.0.1 --port 2718 --no-token
+uv run marimo edit "$nb" --host 127.0.0.1 --port 2718 --no-token "${mo_hosts[@]}"

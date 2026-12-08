@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Doom Emacs + agent-shell + pi. Idempotent. Needs emacs, git, node and pi.
 # Fresh machine: installs pinned Doom and this repo's config.
-# Existing Doom config: only adds pi-local.el, python-local.el, voice-local.el, ui-local.el and their load! lines (with backup);
+# Existing Doom config: only adds pi-local.el, python-local.el, voice-local.el, ui-local.el, lang-local.el and their load! lines (with backup);
 # never overwrites your init.el, packages.el or config.el.
 set -euo pipefail
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -31,7 +31,7 @@ if [[ ! -e "$DOOMDIR/init.el" ]]; then
   cp "$SRC"/*.el "$DOOMDIR/"
   new_doom=1
 fi
-for f in pi-local python-local voice-local ui-local; do
+for f in pi-local python-local voice-local ui-local lang-local; do
   dst="$DOOMDIR/$f.el"
   if [[ "$(readlink -f "$dst" 2>/dev/null)" != "$SRC/$f.el" ]]; then
     if [[ -e "$dst" || -L "$dst" ]]; then mv "$dst" "$dst.backup-$(date +%Y%m%dT%H%M%S)"; fi
@@ -54,13 +54,17 @@ if ! grep -qF '(load! "ui-local")' "$DOOMDIR/config.el"; then
   cp "$DOOMDIR/config.el" "$DOOMDIR/config.el.backup-$(date +%Y%m%dT%H%M%S)"
   printf '\n;; Sidebar (SPC o e) and emoji images\n(load! "ui-local")\n' >> "$DOOMDIR/config.el"
 fi
+if ! grep -qF '(load! "lang-local")' "$DOOMDIR/config.el"; then
+  cp "$DOOMDIR/config.el" "$DOOMDIR/config.el.backup-$(date +%Y%m%dT%H%M%S)"
+  printf '\n;; Go, Rust, TypeScript and web: language servers and test keys\n(load! "lang-local")\n' >> "$DOOMDIR/config.el"
+fi
 # Python language servers for python-local.el: ty, Ruff, and rass to combine them
 if command -v uv >/dev/null; then
   for t in ty ruff rassumfrassum; do uv tool install -q "$t"; done
 else
   echo "warning: uv not found; install ty, ruff and rassumfrassum yourself for Python LSP" >&2
 fi
-for p in shell-maker acp agent-shell eglot-python-preset whisper all-the-icons emojify; do
+for p in shell-maker acp agent-shell eglot-python-preset whisper all-the-icons emojify jest-test-mode; do
   if ! grep -qE "^\(package! $p[ )]" "$DOOMDIR/packages.el"; then
     grep -E "^\(package! $p[ )]" "$SRC/packages.el" >> "$DOOMDIR/packages.el"
     new_doom=1
@@ -70,9 +74,18 @@ done
 if ! grep -qE '^[[:space:]]*\(?magit' "$DOOMDIR/init.el"; then
   echo "note: Magit is off in $DOOMDIR/init.el; uncomment 'magit' under :tools, then run 'doom sync'" >&2
 fi
+# Language modules are switched on in init.el too; list the ones that are off.
+for m in '(lsp +eglot)' '(go +lsp)' '(rust +lsp)' '(javascript +lsp)' web json yaml docker debugger format; do
+  if ! grep -qE "^[[:space:]]*${m//[()+]/.}" "$DOOMDIR/init.el"; then
+    echo "note: Doom module $m is off in $DOOMDIR/init.el; switch it on, then run 'doom sync'" >&2
+  fi
+done
 # Treemacs (project sidebar, SPC o e) is a Doom module too.
 if ! grep -qE '^[[:space:]]*\(?treemacs' "$DOOMDIR/init.el"; then
   echo "note: treemacs is off in $DOOMDIR/init.el; uncomment 'treemacs' under :ui, then run 'doom sync'" >&2
+fi
+if ! grep -qE "^\(package! nose :disable t\)" "$DOOMDIR/packages.el"; then
+  echo "(package! nose :disable t)" >> "$DOOMDIR/packages.el"; new_doom=1
 fi
 if [[ "$new_doom" == 1 ]]; then DOOMDIR="$DOOMDIR" "$EMACSDIR/bin/doom" sync --force; fi
 # Icon fonts for the sidebar, modeline and file lists: the same as running
@@ -99,4 +112,5 @@ if ! ls "$emoji_dir"/*/ >/dev/null 2>&1; then
     --eval "(progn (require 'emojify) (setq emojify-emojis-dir \"$emoji_dir/\") (emojify-download-emoji emojify-emoji-set))" \
     || echo "warning: could not download emoji images; run M-x emojify-download-emoji in Emacs" >&2
 fi
-echo "done. Restart Emacs (or M-x doom/reload), then SPC o p"
+echo "done. For Go, Rust and TypeScript tools run install/emacs-langs.sh."
+echo "Restart Emacs (or M-x doom/reload), then SPC o p"

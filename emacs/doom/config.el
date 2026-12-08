@@ -131,3 +131,6 @@
 
 ;; Sidebar (SPC o e) and emoji images
 (load! "ui-local")
+
+;; Go, Rust, TypeScript and web: language servers and test keys
+(load! "lang-local")

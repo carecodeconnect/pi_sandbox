@@ -208,7 +208,39 @@ To change the default, set `my/pi-ollama-model` in `emacs/doom/pi-local.el`.
 Inkling2 Mini (4/9) and Satyrn Mellum2.1 (2/9) were also tested and are not
 recommended on this machine. The test results behind these choices, and the
 llama.cpp setup for both, are in
-[docs/15](docs/15-emacs-agent-shell.md#recommended-models-p53-8-gb-gpu-as-of-2026-12-07).
+[docs/16](docs/16-local-model-benchmarks.md#recommended-models-p53-8-gb-gpu-as-of-2026-12-07).
+
+### Data science: marimo, MLflow and the skore-skills harness
+
+A workspace in `ds/` lets a local agent work inside a live notebook, follow a
+sound ML method, and log its experiments.
+
+```bash
+./install/marimo-mlflow.sh   # once: marimo, MLflow, scikit-learn, skrub, skore and the skore skills
+scripts/ds-serve             # MLflow at http://127.0.0.1:5000, marimo at http://127.0.0.1:2718
+cd ds && pi --model local-ollama/qwen3.6-35b-64k
+```
+
+Open the marimo page in a browser so the notebook has a live session. Start
+pi in `ds/`; it finds three sets of skills:
+
+- **[skore-skills](https://github.com/probabl-ai/skore-skills)** (probabl,
+  BSD-3): the ML harness, 15 skills. It takes the agent through framing the
+  problem, exploring the data, building a skrub pipeline, smoke-testing it,
+  evaluating it into skore reports and auditing them. The installer puts the
+  skills in `ds/.agents/skills/`, which is not committed.
+- **[marimo-pair](https://github.com/marimo-team/marimo-pair)**
+  (marimo-team, Apache-2.0): inspect live variables, and create, edit and
+  run cells through `marimo pair`. The installer fetches a pinned commit
+  into `.agents/skills/marimo-pair/`, also not committed.
+- **`mlflow`** (this repo, `.agents/skills/mlflow/`): log params, metrics and models for each training run, then
+  compare runs.
+
+`ds/AGENTS.md` sets the rules for this workspace: reports stay on disk or go
+to the local MLflow server, never to Skore Hub, and the harness doesn't
+commit or push by itself. `ds/notebooks/starter.py` trains a random forest on
+iris with two sliders and logs each run to MLflow. Both servers listen on
+localhost only.
 
 ## Docs
 
@@ -223,7 +255,8 @@ llama.cpp setup for both, are in
 - **[09 — Skills](docs/09-skills.md)** — what a skill is, where pi looks for them, adding project-local and global skills, reusing Claude Code / Codex skills.
 - **[10 — Extensions](docs/10-extensions.md)** — TypeScript extensions, install patterns, what's wired into this repo (`pi-web-access` + the `pi-hooks` bundle), writing your own, skill vs. extension recap.
 - **[11 — Prompt engineering](docs/11-prompt-engineering.md)** — evidence-based prompt tips per local model, reasoning levels, prompting via skills and extensions, empirical findings from this sandbox.
-- **[15 — Emacs + agent-shell](docs/15-emacs-agent-shell.md)** — Doom Emacs front end for pi on local models, plus harness benchmarks.
+- **[15 — Emacs + agent-shell](docs/15-emacs-agent-shell.md)** — Doom Emacs front end for pi on local models, plus the pi vs agent-shell comparison.
+- **[16 — Local model benchmarks](docs/16-local-model-benchmarks.md)** — Qwen3.6, Qwen4, Nemotron, Inkling and Mellum on the P53: speed, Terminal-Bench, Python tasks, published scores, recommended models.
 
 ## Layout of this repo
 

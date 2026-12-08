@@ -22,3 +22,16 @@ __pycache__/
 .pi/npm/node_modules/
 .pi/npm/package-lock.json
 .pi/npm/
+
+# ds workspace: local MLflow store and logs
+ds/mlflow.db
+ds/mlartifacts/
+ds/mlruns/
+ds/mlflow.log
+# skore-skills harness: installed by install/marimo-mlflow.sh; its outputs derive from data
+ds/.agents/
+.agents/skills/marimo-pair/
+ds/.skore
+ds/reports/
+ds/scratch/
+ds/data/

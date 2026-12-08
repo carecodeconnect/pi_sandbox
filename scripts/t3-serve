@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Start the T3 Code server in a tmux session named t3, reachable only over Tailscale,
+# with telemetry off. Pair a phone with `t3 pair`. Stop with: tmux kill-session -t t3
+#   scripts/t3-serve [project-dir]      default: this repo
+set -euo pipefail
+REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+command -v t3 >/dev/null || { echo "t3 not found; run install/t3code.sh" >&2; exit 1; }
+ip=$(tailscale ip -4 2>/dev/null | head -1 || true)
+[ -n "$ip" ] || { echo "no Tailscale address; is Tailscale up?" >&2; exit 1; }
+"$REPO_ROOT/scripts/tmux-run" t3 env DO_NOT_TRACK=1 T3CODE_TELEMETRY_ENABLED=false \
+  t3 serve --host "$ip" --port "${T3CODE_PORT:-3773}" --no-browser "${1:-$REPO_ROOT}"
+# The tmux-run log records the pairing QR code printed at startup; keep it private.
+chmod 600 "${TMUX_RUN_LOG_DIR:-$HOME/.cache/tmux-run}"/t3-*.log 2>/dev/null || true

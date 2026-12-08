@@ -280,6 +280,9 @@ scripts/t3-serve && t3 pair
 See [docs/17](docs/17-phone-access-t3code.md) for pairing, which models to
 pick, and security notes.
 
+For the full voice-to-spec-to-training loop built on this, see
+[docs/18](docs/18-voice-led-ml-workflow.md).
+
 ## Docs
 
 - **[01 — Quickstart](docs/01-quickstart.md)** — install llama.cpp + pi + uv, download the default model, first run.
@@ -296,6 +299,7 @@ pick, and security notes.
 - **[15 — Emacs + agent-shell](docs/15-emacs-agent-shell.md)** — Doom Emacs front end for pi on local models, plus the pi vs agent-shell comparison.
 - **[16 — Local model benchmarks](docs/16-local-model-benchmarks.md)** — Qwen3.6, Qwen4, Nemotron, Inkling and Mellum on the P53: speed, Terminal-Bench, Python tasks, published scores, recommended models.
 - **[17 — Phone access with T3 Code](docs/17-phone-access-t3code.md)** — T3 Code server over Tailscale, phone pairing, Pi and OpenCode providers, benchmark status from the phone.
+- **[18 — Voice-led ML workflow](docs/18-voice-led-ml-workflow.md)** — voice in T3 Code or Emacs, pi, OpenCode or Claude Code, OpenSpec, the skore, marimo pair and MLflow skills, marimo for plots and tables, Positron as backup.
 
 ## Layout of this repo
 

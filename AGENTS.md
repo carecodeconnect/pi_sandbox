@@ -32,3 +32,11 @@ Store Markdown, show HTML.
   `penguins_demo.htmlrules.problems()` checks this and the tests run it.
 - Generated pages go in `ds/gallery/`, which is not committed.
 - When an ML task ends, show the result page in the thread, or give its path.
+
+## Design and acceptance
+
+- A change to how the parts fit together updates the Mermaid diagram in `docs/`
+  (`.mmd`), then `scripts/mmdc-chrome` redraws the picture.
+- Behaviour a person will review is written first as a Given / When / Then scenario
+  in a `.feature` file (`ds/tests/acceptance/`), in plain words with no code names.
+  Then write the steps. The work is done when every scenario passes.

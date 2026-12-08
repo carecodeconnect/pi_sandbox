@@ -289,7 +289,10 @@ are a worked example. Full notes are in
      (`scripts/ds-share off` stops it).
 
 5. **Check the code.** `cd ds && scripts/check` runs ruff, ty and pytest,
-   including the smoke tests.
+   including the smoke tests and the plain-language acceptance scenarios in
+   `ds/tests/acceptance/`. A reviewer who does not read code can read those
+   scenarios and the workflow diagram; see
+   [docs/18](docs/18-voice-led-ml-workflow.md#design-and-acceptance-for-people-who-do-not-read-code).
 
 6. **Prove it runs from a clean environment.** The container runs the checks and
    the experiments with no network, then writes every plot and table to

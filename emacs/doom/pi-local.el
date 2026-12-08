@@ -5,6 +5,8 @@
 ;;   SPC o P   pi, llama.cpp (start scripts/qwen36-vulkan-serve first)
 ;;   SPC o M   pi, choose one of `my/pi-models'
 ;;   SPC o L   Claude Code on a local ollama model (to compare with pi)
+;;   SPC o o   OpenCode, default model (ollama)
+;;   SPC o O   OpenCode, choose one of `my/opencode-models'
 ;; Models are "provider/id" as defined in pi_sandbox/config/models.json.
 
 (defvar my/pi-ollama-model "local-ollama/qwen3.6-35b-64k"
@@ -79,12 +81,46 @@
               (agent-shell-anthropic-make-claude-client :buffer buffer))))
     (agent-shell-start :config config)))
 
+;; OpenCode through its own ACP server (`opencode acp'), as agent-shell documents.
+;; Models are "provider/id" as defined in ~/.config/opencode/opencode.json, which
+;; install/opencode.sh points at the local ollama models.
+(defvar my/opencode-model "ollama/qwen3.6-35b-64k"
+  "Default OpenCode model.")
+(defvar my/opencode-models
+  (list my/opencode-model
+        "ollama/qwen4-35b-64k"
+        "ollama/nemotron-3.5-lightning-64k")
+  "Models offered by `my/opencode-select'.")
+
+(defun my/opencode-start (model)
+  "Start a new OpenCode agent-shell using MODEL."
+  (require 'agent-shell)
+  (unless (executable-find "opencode")
+    (user-error "opencode not found; run pi_sandbox/install/opencode.sh"))
+  (let ((config (copy-alist (agent-shell-opencode-make-agent-config))))
+    (setf (alist-get :default-model-id config) (lambda () model))
+    (agent-shell-start :config config)))
+
+(defun my/opencode ()
+  "Start OpenCode on the default ollama model."
+  (interactive)
+  (my/opencode-start my/opencode-model))
+
+(defun my/opencode-select (model)
+  "Start OpenCode on MODEL, chosen from `my/opencode-models'."
+  (interactive (list (completing-read "OpenCode model: " my/opencode-models nil t)))
+  (my/opencode-start model))
+
 (with-eval-after-load 'agent-shell
   (setq agent-shell-pi-environment
+        (agent-shell-make-environment-variables :inherit-env t))
+  (setq agent-shell-opencode-environment
         (agent-shell-make-environment-variables :inherit-env t)))
 
 (map! :leader
       :desc "pi (ollama)"       "o p" #'my/pi
       :desc "pi (llama.cpp)"    "o P" #'my/pi-llamacpp
       :desc "pi (choose model)" "o M" #'my/pi-select
-      :desc "Claude Code (local model)" "o L" #'my/claude-local)
+      :desc "Claude Code (local model)" "o L" #'my/claude-local
+      :desc "OpenCode (ollama)"         "o o" #'my/opencode
+      :desc "OpenCode (choose model)"   "o O" #'my/opencode-select)

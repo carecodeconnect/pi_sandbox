@@ -24,6 +24,7 @@ them to the tailnet.
 |---|---|---|
 | Voice and remote control | T3 Code phone app | [docs/17](17-phone-access-t3code.md) |
 | Desk front end | Emacs with agent-shell | [docs/15](15-emacs-agent-shell.md) |
+| Reviewing changes | Magit in Emacs, or the T3 Code thread | [docs/15](15-emacs-agent-shell.md#git-magit) |
 | Agent harness | pi (default), OpenCode, Claude Code | README, `install/opencode.sh` |
 | Spec first | OpenSpec | `install/agent-tools.sh` |
 | ML skills | skore-skills, marimo pair, MLflow | `install/marimo-mlflow.sh`, `ds/AGENTS.md` |

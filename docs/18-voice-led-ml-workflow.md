@@ -69,9 +69,13 @@ Skills are installed for each harness: pi and OpenCode read
   The server here uses plain HTTP on the Tailscale address, so use the
   T3 Code desktop app, or serve it over Tailscale HTTPS
   (`t3 serve --tailscale-serve`, which needs Tailscale operator permission).
-- **Laptop, in Emacs:** [whisper.el](https://github.com/sachac/whisper.el)
-  dictates into any buffer, including agent-shell, with a local
-  whisper.cpp model. Not installed by this repo.
+- **Laptop, in Emacs:** `SPC o v` starts recording and `SPC o v` again
+  stops and inserts the text at point, through
+  [whisper.el](https://github.com/natrys/whisper.el) and a local
+  whisper.cpp model on the CPU. In an agent-shell buffer the text lands in
+  the prompt for review; `RET` sends it. Set up with
+  `./install/whisper-el.sh` then `./install/emacs-doom.sh`. See
+  [docs/15](15-emacs-agent-shell.md#voice-dictate-with-whisperel).
 
 Dictation mis-hears names such as "skore" and "marimo". Add them to the
 dictionary under **Settings → Voice** in T3 Code.

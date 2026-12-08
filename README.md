@@ -267,6 +267,19 @@ localhost only.
   `/openspec-apply-change` builds it and `/openspec-archive-change` files it.
   The installer turns OpenSpec's telemetry off.
 
+### Phone access: T3 Code
+
+Start, watch and steer pi, OpenCode and Claude Code on the P53 from a phone
+over Tailscale, and check benchmark progress with `bench/status.sh`:
+
+```bash
+./install/opencode.sh && ./install/t3code.sh
+scripts/t3-serve && t3 pair
+```
+
+See [docs/17](docs/17-phone-access-t3code.md) for pairing, which models to
+pick, and security notes.
+
 ## Docs
 
 - **[01 — Quickstart](docs/01-quickstart.md)** — install llama.cpp + pi + uv, download the default model, first run.
@@ -282,6 +295,7 @@ localhost only.
 - **[11 — Prompt engineering](docs/11-prompt-engineering.md)** — evidence-based prompt tips per local model, reasoning levels, prompting via skills and extensions, empirical findings from this sandbox.
 - **[15 — Emacs + agent-shell](docs/15-emacs-agent-shell.md)** — Doom Emacs front end for pi on local models, plus the pi vs agent-shell comparison.
 - **[16 — Local model benchmarks](docs/16-local-model-benchmarks.md)** — Qwen3.6, Qwen4, Nemotron, Inkling and Mellum on the P53: speed, Terminal-Bench, Python tasks, published scores, recommended models.
+- **[17 — Phone access with T3 Code](docs/17-phone-access-t3code.md)** — T3 Code server over Tailscale, phone pairing, Pi and OpenCode providers, benchmark status from the phone.
 
 ## Layout of this repo
 

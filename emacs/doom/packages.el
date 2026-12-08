@@ -63,3 +63,6 @@
 (package! emojify :pin "1b726412f19896abf5e4857d4c32220e33400b55")
 (package! jest-test-mode :pin "a397507d8bb41e4aa6b97994f1d7512e78d3dee3")
 (package! nose :disable t)
+(package! code-cells :pin "b99013b81712edbb94fdb57cce083d32ad06fbb8")
+(package! csv-mode)
+(package! quarto-mode :pin "a7b974f7d22ef939eaed8b9919434bcf20b1438f")

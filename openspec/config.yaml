@@ -1,5 +1,21 @@
 schema: spec-driven
 
+context: |
+  Prompts are often dictated by voice from a phone: restate the request in one or two
+  plain sentences at the top of the proposal so mis-heard words are caught early.
+  Models are small local ones with a 64k context: keep each artifact short, and keep
+  tasks small enough to finish in one session.
+  ML and data work lives in ds/ and follows ds/AGENTS.md: skore-skills for the ML loop,
+  marimo notebooks through the marimo-pair skill, training runs logged to the local
+  MLflow server, data kept on this machine.
+
+rules:
+  proposal:
+    - For ML work, state the target, the metric, the validation scheme and the baseline to beat
+    - State what is out of scope
+  tasks:
+    - For ML work, end with a task that logs the run to MLflow and shows the result table or plot in the marimo notebook
+
 # Project context (optional)
 # Add only constraints that should guide OpenSpec artifacts and workflows.
 # Include constraints an agent cannot infer by reading the code.

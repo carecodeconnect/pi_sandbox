@@ -18,6 +18,6 @@ agentsview --version | head -1
 export OPENSPEC_TELEMETRY=0
 npm install -g --ignore-scripts @fission-ai/openspec@latest
 openspec config set telemetry.enabled false
-# Skills for pi and OpenCode go to .agents/skills/ (not committed); openspec/ holds the specs.
-(cd "$REPO_ROOT" && openspec init --tools pi,opencode --scope project --no-animation --no-copilot-cloud .)
+# Skills for pi, OpenCode and Claude Code go to .agents/skills/ and .claude/skills/ (not committed); openspec/ holds the specs.
+(cd "$REPO_ROOT" && openspec init --tools pi,opencode,claude --scope project --no-animation --no-copilot-cloud .)
 echo "done. AgentsView: agentsview   OpenSpec: /openspec-propose \"your idea\" in pi"

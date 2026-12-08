@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# Run a long command in a detached tmux session, so it survives a closed terminal or a
+# dropped connection. Output is also written to a log.
+#   scripts/tmux-run NAME COMMAND [ARGS...]     e.g. scripts/tmux-run ds scripts/ds-serve
+#   tmux attach -t NAME     watch it (detach again with C-b d)
+#   tmux kill-session -t NAME     stop it
+set -euo pipefail
+name="${1:?usage: $0 NAME COMMAND [ARGS...]}"; shift
+[ $# -gt 0 ] || { echo "usage: $0 NAME COMMAND [ARGS...]" >&2; exit 1; }
+command -v tmux >/dev/null || { echo "tmux not found: sudo apt install tmux" >&2; exit 1; }
+if tmux has-session -t "=$name" 2>/dev/null; then
+  echo "tmux session '$name' already exists: tmux attach -t $name" >&2; exit 1
+fi
+log="${TMUX_RUN_LOG_DIR:-$HOME/.cache/tmux-run}/$name-$(date +%Y%m%dT%H%M%S).log"
+mkdir -p "$(dirname "$log")"
+tmux new-session -d -s "$name" -c "$PWD" "$(printf '%q ' "$@")"
+tmux pipe-pane -t "$name:" -o "cat >> $(printf '%q' "$log")"
+echo "started '$name'. Watch: tmux attach -t $name   Log: $log"

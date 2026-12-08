@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Doom Emacs + agent-shell + pi. Idempotent. Needs emacs, git, node and pi.
 # Fresh machine: installs pinned Doom and this repo's config.
-# Existing Doom config: only adds pi-local.el and one load! line (with backup);
+# Existing Doom config: only adds pi-local.el, python-local.el and their load! lines (with backup);
 # never overwrites your init.el, packages.el or config.el.
 set -euo pipefail
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -31,16 +31,28 @@ if [[ ! -e "$DOOMDIR/init.el" ]]; then
   cp "$SRC"/*.el "$DOOMDIR/"
   new_doom=1
 fi
-dst="$DOOMDIR/pi-local.el"
-if [[ "$(readlink -f "$dst" 2>/dev/null)" != "$SRC/pi-local.el" ]]; then
-  if [[ -e "$dst" || -L "$dst" ]]; then mv "$dst" "$dst.backup-$(date +%Y%m%dT%H%M%S)"; fi
-  ln -s "$SRC/pi-local.el" "$dst"
-fi
+for f in pi-local python-local; do
+  dst="$DOOMDIR/$f.el"
+  if [[ "$(readlink -f "$dst" 2>/dev/null)" != "$SRC/$f.el" ]]; then
+    if [[ -e "$dst" || -L "$dst" ]]; then mv "$dst" "$dst.backup-$(date +%Y%m%dT%H%M%S)"; fi
+    ln -s "$SRC/$f.el" "$dst"
+  fi
+done
 if ! grep -qF '(load! "pi-local")' "$DOOMDIR/config.el"; then
   cp "$DOOMDIR/config.el" "$DOOMDIR/config.el.backup-$(date +%Y%m%dT%H%M%S)"
   printf '\n;; pi + local models via agent-shell: SPC o p / o P / o M\n(load! "pi-local")\n' >> "$DOOMDIR/config.el"
 fi
-for p in shell-maker acp agent-shell; do
+if ! grep -qF '(load! "python-local")' "$DOOMDIR/config.el"; then
+  cp "$DOOMDIR/config.el" "$DOOMDIR/config.el.backup-$(date +%Y%m%dT%H%M%S)"
+  printf '\n;; Python: Eglot with ty + Ruff (uv projects)\n(load! "python-local")\n' >> "$DOOMDIR/config.el"
+fi
+# Python language servers for python-local.el: ty, Ruff, and rass to combine them
+if command -v uv >/dev/null; then
+  for t in ty ruff rassumfrassum; do uv tool install -q "$t"; done
+else
+  echo "warning: uv not found; install ty, ruff and rassumfrassum yourself for Python LSP" >&2
+fi
+for p in shell-maker acp agent-shell eglot-python-preset; do
   if ! grep -qE "^\(package! $p[ )]" "$DOOMDIR/packages.el"; then
     grep -E "^\(package! $p[ )]" "$SRC/packages.el" >> "$DOOMDIR/packages.el"
     new_doom=1

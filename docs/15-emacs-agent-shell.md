@@ -98,3 +98,31 @@ FizzBuzz write-then-run, 5 trials each, alternating order, nothing downloading.
 
 No measurable agent-shell overhead. Emacs/session startup (~5 s) is excluded from its agent
 time, while pi's startup is included in its own. Claude arms: no valid result.
+
+## Voice: dictate with whisper.el
+
+`SPC o v` records from the default microphone; `SPC o v` again stops,
+transcribes and inserts the text at point. It works in any buffer. In an
+agent-shell buffer the text lands in the prompt, so you can correct it
+before `RET` sends it to the agent.
+
+```bash
+./install/whisper-el.sh      # builds whisper.cpp v1.9.6 for the CPU, downloads base.en (141 MB)
+./install/emacs-doom.sh      # adds voice-local.el and the pinned whisper package
+```
+
+- Transcription is local: [whisper.el](https://github.com/natrys/whisper.el)
+  runs whisper.cpp from `~/.local/share/whisper-el/`. No audio leaves the
+  machine.
+- It runs on the CPU with half the cores, because the 8 GB GPU is full
+  whenever a local LLM is loaded.
+- For better accuracy on technical words, rebuild with a larger model:
+  `WHISPER_MODEL=small.en ./install/whisper-el.sh`, and start Emacs with
+  the same `WHISPER_MODEL`.
+
+Checked on 2026-12-08: whisper.cpp transcribes its sample clip correctly,
+the package loads with these paths, and the microphone opens. Dictating
+into a live Doom session is not yet tested.
+
+For the phone, T3 Code has its own dictation
+([docs/17](17-phone-access-t3code.md), [docs/18](18-voice-led-ml-workflow.md)).

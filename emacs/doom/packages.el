@@ -61,3 +61,5 @@
 (package! whisper :recipe (:host github :repo "natrys/whisper.el") :pin "dfec03903fe57a99e9e1df3bb0d67395e7a53b8d")
 (package! all-the-icons :pin "4778632b29c8c8d2b7cd9ce69535d0be01d846f9")
 (package! emojify :pin "1b726412f19896abf5e4857d4c32220e33400b55")
+(package! jest-test-mode :pin "a397507d8bb41e4aa6b97994f1d7512e78d3dee3")
+(package! nose :disable t)

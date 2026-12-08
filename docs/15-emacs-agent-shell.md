@@ -58,6 +58,43 @@ line to an existing Doom config, and installs the tools with
 | `SPC c r` | rename |
 | `SPC m f` | format the buffer with Ruff |
 
+## Go, Rust, TypeScript and web
+
+```bash
+./install/emacs-langs.sh     # Go toolchain, gopls, dlv, golangci-lint, TypeScript, Prettier; no sudo
+./install/emacs-doom.sh      # links lang-local.el and syncs the packages
+```
+
+Switched on in `init.el`: `(lsp +eglot)`, `(go +lsp)`, `(rust +lsp)`, `(javascript +lsp)`,
+`web` (web-mode for HTML and templates), `json`, `yaml`, `docker`, `debugger` and
+`format`. Opening a file starts its language server through Eglot.
+
+| Language | Server | Linter | Tests |
+|---|---|---|---|
+| Python | ty and Ruff through rass | Ruff | pytest, run with `uv run pytest` from the nearest `pyproject.toml` |
+| Go | gopls | golangci-lint, go vet | `go test` |
+| Rust | rust-analyzer | clippy through cargo | `cargo test` |
+| TypeScript, JavaScript | TypeScript 7's own server (`tsc --lsp`), or typescript-language-server for 5 and 6 | the server's diagnostics | Jest |
+
+Tests are under the localleader, `SPC m t`, in every language:
+
+| Key | Python | Go | Rust | TypeScript |
+|---|---|---|---|---|
+| `SPC m t a` | all tests | all tests | all tests | all tests |
+| `SPC m t f` | this file | this file | | this file |
+| `SPC m t t` | test at point | rerun last | test at point | test at point |
+| `SPC m t s` | | test at point | | |
+| `SPC m t r` | rerun last | | | rerun last |
+
+Shared keys: `SPC c a` code action, `SPC c r` rename, `SPC c d` definition, `SPC c f`
+format (Ruff, gofmt, rustfmt, Prettier), `SPC c x` list problems, `SPC d d` start the
+debugger (dape; Go uses dlv), `SPC d b` toggle a breakpoint.
+
+Checked on 2026-12-08 on small sample projects: each server connects, the TypeScript
+server reports a deliberate type error, and the Go, Rust and Python tests run and
+pass from these keys. Jest and the debugger are installed and bound but were not
+run. Format on save is off; add `+onsave` to `format` in `init.el` to turn it on.
+
 ## Project sidebar and icons
 
 | Key | Action |

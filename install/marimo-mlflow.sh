@@ -27,4 +27,9 @@ echo "marimo-pair skill: $MP_REV"
 
 # model pack: frame, build, smoke-test, evaluate, audit. data_analysis pack: explore.
 uv run skore skills install model data_analysis --agent pi
+uv run skore skills install model data_analysis --agent claude-code   # ds/.claude/skills/
+# Claude Code reads .claude/skills/: link the marimo-pair and mlflow skills there too.
+mkdir -p "$REPO_ROOT/.claude/skills"
+ln -sfn ../../.agents/skills/marimo-pair "$REPO_ROOT/.claude/skills/marimo-pair"
+ln -sfn ../../.agents/skills/mlflow "$REPO_ROOT/.claude/skills/mlflow"
 echo "Start with: scripts/ds-serve, then run pi from ds/"

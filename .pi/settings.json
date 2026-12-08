@@ -8,6 +8,7 @@
         "-lsp/lsp.ts",
         "-lsp/lsp-tool.ts"
       ]
-    }
+    },
+    "npm:@desek/pi-opentelemetry@0.1.1"
   ]
 }

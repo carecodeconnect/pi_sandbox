@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Inside the container: export the data, run the checks, run the experiments against the
+# MLflow store named by MLFLOW_TRACKING_URI, then render plots and tables. Stops at the
+# first failure, so a failed check leaves no index page.
+#   scripts/container-run [OUT_DIR]      default: /out
+set -euo pipefail
+cd "$(dirname "$0")/.."
+out="${1:-/out}"
+uv run python -c "from penguins_demo.data import export_penguins; export_penguins()"
+scripts/check
+for experiment in experiments/[0-9]*.py; do
+  echo "running $experiment"
+  uv run python "$experiment" >/dev/null
+done
+uv run python -m penguins_demo.render "$out"
+# Hand the files to whoever owns the output folder (the container runs as root).
+chown -R --reference="$out" "$out"

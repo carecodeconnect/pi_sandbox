@@ -57,3 +57,5 @@
 (package! agent-shell :pin "d9f31886e18a41be702fb984fee40c3020e7142b")
 ;; Python LSP preset for Eglot: ty + Ruff through rass (v1.2.2)
 (package! eglot-python-preset :pin "8705fa523e2b92850d399aff0180856f3e63f875")
+;; Local speech-to-text (whisper.cpp), see voice-local.el
+(package! whisper :recipe (:host github :repo "natrys/whisper.el") :pin "dfec03903fe57a99e9e1df3bb0d67395e7a53b8d")

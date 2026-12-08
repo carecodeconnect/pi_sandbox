@@ -1,0 +1,14 @@
+.venv
+.agents
+.claude
+.skore
+scratch
+gallery
+data
+mlflow.db
+mlflow.log
+mlartifacts
+mlruns
+**/__pycache__
+.pytest_cache
+.ruff_cache

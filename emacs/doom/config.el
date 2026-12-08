@@ -122,3 +122,6 @@
 
 ;; pi + local models via agent-shell: SPC o p / o P / o M
 (load! "pi-local")
+
+;; Python: Eglot with ty + Ruff (uv projects)
+(load! "python-local")

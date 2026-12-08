@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Data science workspace: MLflow tracking server + a marimo notebook, both on localhost.
 #   scripts/ds-serve [notebook.py]      default: ds/notebooks/starter.py
+#   scripts/tmux-run ds scripts/ds-serve      same, kept running in a tmux session
 # MLflow UI: http://127.0.0.1:5000   marimo: http://127.0.0.1:2718
 # Then start pi in ds/ (terminal, or SPC o p from a file in ds/) and ask it to work in the
 # notebook or to model a dataset. Skills: marimo-pair, mlflow (.agents/skills/) and the

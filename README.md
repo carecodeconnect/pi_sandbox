@@ -196,6 +196,10 @@ with Ctrl-P.
 
 To change the default, set `my/pi-ollama-model` in `emacs/doom/pi-local.el`.
 
+Python files in Emacs get Eglot with ty and Ruff through
+[eglot-python-preset](https://github.com/mwolson/eglot-python-preset); see
+[docs/15](docs/15-emacs-agent-shell.md#python-eglot-with-ty-and-ruff).
+
 **Which model:**
 
 | Use case | Model |
@@ -241,6 +245,27 @@ to the local MLflow server, never to Skore Hub, and the harness doesn't
 commit or push by itself. `ds/notebooks/starter.py` trains a random forest on
 iris with two sliders and logs each run to MLflow. Both servers listen on
 localhost only.
+
+### Tools around the agents: tmux, AgentsView, OpenSpec
+
+```bash
+./install/agent-tools.sh
+```
+
+- **tmux, for long runs.** `scripts/tmux-run NAME COMMAND` starts a command
+  in a detached tmux session with a log, so benchmark queues and
+  `scripts/ds-serve` survive a closed terminal. Watch with
+  `tmux attach -t NAME`.
+- **[AgentsView](https://github.com/kenn-io/agentsview), to review what
+  agents did.** Run `agentsview` and open `http://127.0.0.1:8080` for search,
+  transcripts and token statistics across pi, Claude Code and OpenCode
+  sessions. It reads the session files the agents already write and keeps
+  its archive on this machine.
+- **[OpenSpec](https://github.com/Fission-AI/OpenSpec), to agree a spec
+  first.** In pi or OpenCode, `/openspec-propose "your idea"` writes a
+  proposal, a spec and tasks under `openspec/changes/`. Review them, then
+  `/openspec-apply-change` builds it and `/openspec-archive-change` files it.
+  The installer turns OpenSpec's telemetry off.
 
 ## Docs
 

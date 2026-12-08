@@ -30,6 +30,32 @@ Fresh-machine bootstrap is **not yet tested** on a clean machine.
 **pi does not ask before running tools.** pi-acp forwards permission questions only when a pi
 extension raises them. Use it in git repos with clean trees. Emacs is also not a sandbox.
 
+## Python: Eglot with ty and Ruff
+
+`emacs/doom/python-local.el` sets up Python language support with
+[eglot-python-preset](https://github.com/mwolson/eglot-python-preset)
+(pinned to v1.2.2). Opening a Python file starts Eglot with one connection
+that combines two tools through `rass`:
+
+- **ty** for types, navigation, completion and hover.
+- **Ruff** for lint diagnostics, fixes, formatting and import sorting.
+
+Tools in a project's `.venv/bin` are used first, then the global ones. A uv
+project is found from its `pyproject.toml`, so `ds/` gets its own server, and
+a script with PEP 723 metadata gets its own uv environment.
+
+`install/emacs-doom.sh` links the file, adds its `load!` line and package
+line to an existing Doom config, and installs the tools with
+`uv tool install ty ruff rassumfrassum`. Needs Emacs 30.2 or later.
+
+| Keys | Action |
+|---|---|
+| `g d` | go to definition |
+| `K` | documentation |
+| `SPC c a` | code action, including Ruff fixes |
+| `SPC c r` | rename |
+| `SPC m f` | format the buffer with Ruff |
+
 ## Models and results
 
 Model candidates, speed and tool-call checks, Terminal-Bench and Python

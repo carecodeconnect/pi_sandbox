@@ -55,3 +55,5 @@
 (package! shell-maker :pin "6745635b4f5e62c3fe07a0f09b8dd4d92b79839d")
 (package! acp :pin "041470ecff003630e03f061584d41071c36f0124")
 (package! agent-shell :pin "d9f31886e18a41be702fb984fee40c3020e7142b")
+;; Python LSP preset for Eglot: ty + Ruff through rass (v1.2.2)
+(package! eglot-python-preset :pin "8705fa523e2b92850d399aff0180856f3e63f875")

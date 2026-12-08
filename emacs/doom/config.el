@@ -125,3 +125,6 @@
 
 ;; Python: Eglot with ty + Ruff (uv projects)
 (load! "python-local")
+
+;; Voice: dictate with whisper.el, SPC o v (build with install/whisper-el.sh)
+(load! "voice-local")

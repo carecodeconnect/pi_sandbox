@@ -59,3 +59,4 @@
 (package! eglot-python-preset :pin "8705fa523e2b92850d399aff0180856f3e63f875")
 ;; Local speech-to-text (whisper.cpp), see voice-local.el
 (package! whisper :recipe (:host github :repo "natrys/whisper.el") :pin "dfec03903fe57a99e9e1df3bb0d67395e7a53b8d")
+(package! all-the-icons :pin "4778632b29c8c8d2b7cd9ce69535d0be01d846f9")

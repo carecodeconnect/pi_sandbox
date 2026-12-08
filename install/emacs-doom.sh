@@ -56,7 +56,7 @@ if command -v uv >/dev/null; then
 else
   echo "warning: uv not found; install ty, ruff and rassumfrassum yourself for Python LSP" >&2
 fi
-for p in shell-maker acp agent-shell eglot-python-preset whisper; do
+for p in shell-maker acp agent-shell eglot-python-preset whisper all-the-icons; do
   if ! grep -qE "^\(package! $p[ )]" "$DOOMDIR/packages.el"; then
     grep -E "^\(package! $p[ )]" "$SRC/packages.el" >> "$DOOMDIR/packages.el"
     new_doom=1
@@ -66,5 +66,21 @@ done
 if ! grep -qE '^[[:space:]]*\(?magit' "$DOOMDIR/init.el"; then
   echo "note: Magit is off in $DOOMDIR/init.el; uncomment 'magit' under :tools, then run 'doom sync'" >&2
 fi
+# Treemacs (project sidebar, SPC o e) is a Doom module too.
+if ! grep -qE '^[[:space:]]*\(?treemacs' "$DOOMDIR/init.el"; then
+  echo "note: treemacs is off in $DOOMDIR/init.el; uncomment 'treemacs' under :ui, then run 'doom sync'" >&2
+fi
 if [[ "$new_doom" == 1 ]]; then DOOMDIR="$DOOMDIR" "$EMACSDIR/bin/doom" sync --force; fi
+# Icon fonts for the sidebar, modeline and file lists: the same as running
+# M-x nerd-icons-install-fonts and M-x all-the-icons-install-fonts. Downloads into
+# ~/.local/share/fonts, once.
+if [[ ! -e "$HOME/.local/share/fonts/NFM.ttf" || ! -e "$HOME/.local/share/fonts/all-the-icons.ttf" ]]; then
+  icon_paths=()
+  for d in "$EMACSDIR"/.local/straight/build-*/nerd-icons "$EMACSDIR"/.local/straight/build-*/all-the-icons; do
+    [[ -d "$d" ]] && icon_paths+=(-L "$d")
+  done
+  emacs --batch "${icon_paths[@]}" \
+    --eval "(progn (require 'nerd-icons) (nerd-icons-install-fonts t) (require 'all-the-icons) (all-the-icons-install-fonts t))" \
+    || echo "warning: could not install icon fonts; run the two M-x commands above in Emacs" >&2
+fi
 echo "done. Restart Emacs (or M-x doom/reload), then SPC o p"

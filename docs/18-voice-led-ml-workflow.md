@@ -237,6 +237,47 @@ so while sharing is on every device on your tailnet can run code in it.
 Each plot and table carries two or three sentences saying what it shows and why it
 is there (`src/penguins_demo/explain.py`), in the gallery and in the notebook.
 
+## Design and acceptance, for people who do not read code
+
+Two plain-text formats let someone review what is being built without opening the code.
+
+**A diagram of how it fits together.** `docs/ds-workflow.mmd` is a Mermaid flow chart:
+text in, picture out, so it is reviewed and versioned like any other file.
+
+![The workflow, from a spoken request to a reviewed result](ds-workflow.svg)
+
+Redraw it after an edit with
+`scripts/mmdc-chrome -i docs/ds-workflow.mmd -o docs/ds-workflow.svg -b white`,
+or in Emacs with `C-c C-c` in the `.mmd` file. The status page draws it too.
+
+**Acceptance scenarios in plain words.** `ds/tests/acceptance/penguins.feature` says
+what the work must do as Given / When / Then sentences (the Gherkin format that
+Cucumber uses):
+
+```gherkin
+Scenario: A useful model must beat always guessing the commonest species
+  Given the three models have been scored
+  Then "Logistic regression" scores higher than "Majority class"
+  And the best model is listed first in the comparison table
+```
+
+Each sentence is tied to a check in `test_penguins_feature.py` (pytest-bdd), so the
+scenarios run with the other tests in `ds/scripts/check`. The status page lists
+every scenario with its sentences and a tick or a cross.
+
+How they fit the loop:
+
+1. In the OpenSpec proposal step, the spec's WHEN / THEN scenarios are the draft.
+   Copy the ones a reviewer cares about into a `.feature` file, in their words.
+2. The reviewer reads the `.feature` file and the diagram and says yes or no. Nothing
+   else needs reading.
+3. The agent writes the steps and the code until every scenario passes.
+4. The status page (`scripts/ds-status --html`) is the sign-off sheet.
+
+Keep scenarios about what a person can see or decide (counts, rankings, "fits a
+phone"), not about functions or files. Model quality thresholds belong here too,
+as long as they are stated as outcomes.
+
 ## Markdown or HTML
 
 The rule is "store Markdown, show HTML", and the repo `AGENTS.md` gives it to every agent.

@@ -20,6 +20,9 @@ Use the skills for the ML loop, in this order: `frame-ml-problem` →
   `marimo-pair` skill, not by editing its `.py` file.
 - **Log training runs to MLflow** as the `mlflow` skill describes.
 - Ask before deleting reports, runs, experiments or data.
+- **Acceptance scenarios come before code.** For anything a person will review, add a
+  Given / When / Then scenario to `tests/acceptance/*.feature` in plain words, then
+  the steps (pytest-bdd). `scripts/check` runs them and the status page shows them.
 - **Results are shown as HTML, made by code.** Plots with plotnine, tables with Great
   Tables, pages with `python -m penguins_demo.render` (see the repo `AGENTS.md`,
   "Markdown or HTML"). Journals, design notes and plans stay Markdown.

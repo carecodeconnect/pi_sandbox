@@ -66,3 +66,5 @@
 (package! code-cells :pin "b99013b81712edbb94fdb57cce083d32ad06fbb8")
 (package! csv-mode)
 (package! quarto-mode :pin "a7b974f7d22ef939eaed8b9919434bcf20b1438f")
+(package! mermaid-mode :pin "804dbcb1452e7496ae0c48e20362da6351227246")
+(package! feature-mode :pin "8d43c37ddf986af769870da27c31c1911f35b205")

@@ -8,4 +8,6 @@ for t in src tests experiments notebooks/penguins.py; do [ -e "$t" ] && targets+
 uv run ruff check "${targets[@]}"
 uv run ruff format --check "${targets[@]}"
 uv run ty check
-uv run pytest -q
+# Acceptance scenarios also write their results for the status page.
+mkdir -p gallery
+uv run pytest -q --cucumberjson=gallery/acceptance.json

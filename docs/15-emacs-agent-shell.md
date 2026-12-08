@@ -26,6 +26,8 @@ Fresh-machine bootstrap is **not yet tested** on a clean machine.
 | `SPC o P` | pi, Qwen3.6 via llama.cpp (run `scripts/qwen36-vulkan-serve` first) |
 | `SPC o M` | pi, choose a model |
 | `SPC o L` | Claude Code on a local ollama model |
+| `SPC o o` | OpenCode, Qwen3.6 via ollama (needs `install/opencode.sh`) |
+| `SPC o O` | OpenCode, choose a model |
 
 **pi does not ask before running tools.** pi-acp forwards permission questions only when a pi
 extension raises them. Use it in git repos with clean trees. Emacs is also not a sandbox.
@@ -55,6 +57,33 @@ line to an existing Doom config, and installs the tools with
 | `SPC c a` | code action, including Ruff fixes |
 | `SPC c r` | rename |
 | `SPC m f` | format the buffer with Ruff |
+
+## Git: Magit
+
+Magit is part of this Doom config (`magit` under `:tools` in `init.el`), so there is
+nothing to install. Use it to review what an agent changed before you commit it:
+agents here do not commit on their own (`ds/AGENTS.md`).
+
+| Key | Action |
+|---|---|
+| `SPC g g` | status of the repository: changed, staged and untracked files |
+| `SPC g /` | all Magit commands |
+| `SPC g L` | history of the current file |
+| `SPC g B` | blame: who last changed each line |
+| `SPC g s` / `SPC g r` | stage / revert the change under the cursor |
+| `SPC g ]` / `SPC g [` | next / previous change in the file |
+
+In the status buffer: `TAB` opens a file's diff, `s` and `u` stage and unstage a
+file or a single hunk, `c c` commits, `P p` pushes, `F p` pulls, `b b` switches
+branch, `l l` shows the log, `q` closes.
+
+A way to review agent work: let the agent finish in agent-shell or T3 Code, press
+`SPC g g`, read each diff with `TAB`, stage only the hunks you accept with `s`,
+discard the rest with `x`, then `c c`. T3 Code can also commit and open the pull
+request from its thread; Magit is for when you want to choose hunk by hunk.
+
+Pull requests are not handled here: Forge (`(magit +forge)` in `init.el`) is not
+enabled. Use T3 Code or `gh`.
 
 ## Models and results
 

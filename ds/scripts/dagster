@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Run Dagster for this workspace with telemetry off (dagster_home/dagster.yaml).
+#   scripts/dagster asset materialize --select '*' -f orchestration/definitions.py
+#   scripts/dagster asset list -f orchestration/definitions.py
+# For the web page with the asset graph, on localhost only:
+#   uv run --group orchestrate --with dagster-webserver \
+#     dagster dev -f orchestration/definitions.py -h 127.0.0.1 -p 3333
+#   (set DAGSTER_HOME="$PWD/dagster_home" first, as this script does)
+set -euo pipefail
+cd "$(dirname "$0")/.."
+export DAGSTER_HOME="$PWD/dagster_home"
+exec uv run --group orchestrate dagster "$@"

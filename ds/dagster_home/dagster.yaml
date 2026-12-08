@@ -1,0 +1,5 @@
+# Dagster's settings for this workspace. scripts/dagster points DAGSTER_HOME here.
+# Dagster sends usage telemetry unless this file says otherwise; there is no
+# environment variable for it.
+telemetry:
+  enabled: false

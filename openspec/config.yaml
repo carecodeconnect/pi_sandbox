@@ -13,8 +13,11 @@ rules:
   proposal:
     - For ML work, state the target, the metric, the validation scheme and the baseline to beat
     - State what is out of scope
+  specs:
+    - Write scenarios in words a non-programmer can check, so they can be copied into a Gherkin .feature file
   tasks:
     - For ML work, end with a task that logs the run to MLflow and shows the result table or plot in the marimo notebook
+    - For behaviour a person will review, include a task that adds its Given/When/Then scenario to ds/tests/acceptance and makes it pass
 
 # Project context (optional)
 # Add only constraints that should guide OpenSpec artifacts and workflows.

@@ -103,6 +103,8 @@ run. Format on save is off; add `+onsave` to `format` in `init.el` to turn it on
 | csv-mode | CSV and TSV files shown as aligned columns | `C-c C-a` realign |
 | quarto-mode | `.qmd` documents, Markdown with runnable code chunks | |
 | Forge | pull requests and issues inside Magit (`(magit +forge)`) | in the status buffer: `N` opens the Forge menu, `N f f` fetches |
+| mermaid-mode | diagrams as text (`.mmd`), such as `docs/ds-workflow.mmd` | `C-c C-c` draw, `C-c C-f` draw a file |
+| feature-mode | acceptance scenarios in plain words (`.feature`) | `SPC m t a` run the scenarios |
 | docker | containers and images (`M-x docker`), Dockerfile editing | |
 | gptel | a chat buffer on any model, from Doom's `llm` module | `M-x gptel` |
 

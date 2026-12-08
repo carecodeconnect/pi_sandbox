@@ -6,7 +6,8 @@
     scripts/ds-status --html FILE  write the page somewhere else
 
 It reads what is already on the machine: the OpenSpec task lists, the skore journal,
-the local MLflow server, the tmux sessions and the benchmark folder. Standard library
+the local MLflow server, the tmux sessions, the benchmark folder, the last acceptance
+run and the workflow diagram in docs/ds-workflow.mmd. Standard library
 only, so it runs without the ds environment. The page follows the repo's HTML rules:
 one file, no scripts, nothing fetched, readable on a phone.
 """
@@ -18,6 +19,7 @@ import pathlib
 import re
 import subprocess
 import sys
+import tempfile
 import urllib.request
 
 REPO = pathlib.Path(__file__).resolve().parent.parent
@@ -136,6 +138,62 @@ def git() -> list[list[str]]:
     return [["Branch", branch], ["Uncommitted files", str(changed)], ["Last commit", last]]
 
 
+def acceptance_features() -> list[dict]:
+    """Features and scenarios from the last acceptance run (written by ds/scripts/check)."""
+    path = REPO / "ds" / "gallery" / "acceptance.json"
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return []
+
+
+def scenario_passed(scenario: dict) -> bool:
+    return all(step["result"]["status"] == "passed" for step in scenario["steps"])
+
+
+def acceptance() -> list[list[str]]:
+    return [
+        [scenario["name"], "passed" if scenario_passed(scenario) else "FAILED"]
+        for feature in acceptance_features()
+        for scenario in feature["elements"]
+    ]
+
+
+def acceptance_html() -> str:
+    """Each scenario in its own words, with a tick or a cross, for a reader who skips code."""
+    blocks = []
+    for feature in acceptance_features():
+        for scenario in feature["elements"]:
+            ok = scenario_passed(scenario)
+            steps = "".join(
+                f"<li><b>{html.escape(word)}</b> {html.escape(text)}</li>"
+                for word, text in (
+                    (step["keyword"].strip(), step["name"]) for step in scenario["steps"]
+                )
+            )
+            mark = "&#10003; passed" if ok else "&#10007; FAILED"
+            blocks.append(
+                f'<div class="scenario"><p class="{"ok" if ok else "bad"}">'
+                f"<b>{html.escape(scenario['name'])}</b> &mdash; {mark}</p>"
+                f"<ul>{steps}</ul></div>"
+            )
+    return "".join(blocks)
+
+
+def diagram_svg() -> str:
+    """The workflow diagram, drawn from docs/ds-workflow.mmd, or nothing if it cannot be."""
+    source = REPO / "docs" / "ds-workflow.mmd"
+    if not source.exists():
+        return ""
+    with tempfile.TemporaryDirectory() as folder:
+        out = pathlib.Path(folder) / "diagram.svg"
+        run(str(REPO / "scripts" / "mmdc-chrome"), "-i", str(source), "-o", str(out), "-b", "white")
+        if not out.exists():
+            return ""
+        svg = out.read_text(encoding="utf-8")
+    return svg[svg.index("<svg") :]
+
+
 def strip_markdown(text: str) -> str:
     text = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", text)
     return text.replace("`", "")
@@ -144,6 +202,8 @@ def strip_markdown(text: str) -> str:
 SECTIONS = [
     ("Plan", "OpenSpec changes and how many of their tasks are ticked.",
      ["Change", "Tasks done", "State"], plans),
+    ("Acceptance", "What the work must do, in plain words, and whether it does.",
+     ["Scenario", "Result"], acceptance),
     ("Experiments", "Each model tried so far, from the skore journal.",
      ["Experiment", "What it tests", "State", "Result"], lambda: journal()[1]),
     ("Project", "Where the machine-learning work stands, from the journal.",
@@ -173,6 +233,10 @@ PAGE = """<!doctype html>
             vertical-align: top; }}
   th {{ border-bottom: 2px solid #999; }}
   li {{ margin: 4px 0; }}
+  .scenario {{ border-left: 4px solid #bbb; padding: 2px 10px; margin: 10px 0; }}
+  .scenario ul {{ margin: 4px 0 8px; padding-left: 18px; }}
+  .ok {{ color: #1a6b2b; }} .bad {{ color: #a11; }}
+  .diagram svg {{ max-width: 100%; height: auto; }}
 </style>
 </head>
 <body>
@@ -220,9 +284,15 @@ def as_html(tables: list, out_path: pathlib.Path) -> str:
             if any(header)
             else ""
         )
+        shown = f'<div class="wrap"><table>{head}{body}</table></div>'
+        if title == "Acceptance" and rows:
+            shown = acceptance_html()
+        parts.append(f"<h2>{html.escape(title)}</h2>\n<p>{html.escape(why)}</p>\n{shown}")
+    drawing = diagram_svg()
+    if drawing:
         parts.append(
-            f"<h2>{html.escape(title)}</h2>\n<p>{html.escape(why)}</p>\n"
-            f'<div class="wrap"><table>{head}{body}</table></div>'
+            "<h2>How it fits together</h2>\n<p>The route from a spoken request to a result "
+            f'you can review.</p>\n<div class="wrap diagram">{drawing}</div>'
         )
     pages = [
         (folder.name, page)

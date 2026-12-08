@@ -34,3 +34,38 @@
 ;; Quarto documents (.qmd): Markdown with runnable code chunks.
 (use-package! quarto-mode
   :mode (("\\.qmd\\'" . poly-quarto-mode)))
+
+;; Design and acceptance, for review by people who do not read code.
+;;
+;; Mermaid diagrams (.mmd): C-c C-c draws the diagram in a buffer, C-c C-f draws a
+;; file's diagram to an image beside it. Drawing goes through scripts/mmdc-chrome in
+;; this repo, which makes the Mermaid renderer use the Chrome already installed.
+(defvar my/mmdc-wrapper
+  (let ((here (file-truename (or load-file-name buffer-file-name default-directory))))
+    (expand-file-name "../../scripts/mmdc-chrome" (file-name-directory here)))
+  "The repo's wrapper around the Mermaid command-line renderer.")
+
+(use-package! mermaid-mode
+  :mode (("\\.mmd\\'" . mermaid-mode) ("\\.mermaid\\'" . mermaid-mode))
+  :config
+  (setq mermaid-mmdc-location
+        (if (file-executable-p my/mmdc-wrapper) my/mmdc-wrapper "mmdc")
+        mermaid-output-format ".svg"))
+
+;; Acceptance scenarios (.feature): Given / When / Then in plain words. The steps
+;; behind them are Python (pytest-bdd), so the scenarios run with pytest.
+;;   SPC m t a   run every scenario in this folder
+(defun my/acceptance-run ()
+  "Run the acceptance scenarios in this file's folder with pytest, through uv."
+  (interactive)
+  (let* ((folder (file-name-directory (buffer-file-name)))
+         (default-directory (or (locate-dominating-file folder "pyproject.toml") folder)))
+    (compile (format "uv run pytest %s -q" (shell-quote-argument (file-relative-name folder))))))
+
+(use-package! feature-mode
+  :mode ("\\.feature\\'" . feature-mode)
+  :config
+  (map! :map feature-mode-map
+        :localleader
+        (:prefix ("t" . "test")
+         :desc "Run the scenarios" "a" #'my/acceptance-run)))

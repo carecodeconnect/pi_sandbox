@@ -75,6 +75,10 @@ for the sidebar, modeline and completion lists, and all-the-icons
 (`M-x all-the-icons-install-fonts`), for packages that still ask for it. Restart Emacs
 after the fonts are first installed.
 
+Emoji are shown as images by emojify, in text and in the comments and strings of
+code; plain-text faces such as `:)` are left alone. The image set is downloaded once
+by the install script (`M-x emojify-download-emoji`).
+
 ## Git: Magit
 
 Magit is part of this Doom config (`magit` under `:tools` in `init.el`), so there is

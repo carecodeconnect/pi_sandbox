@@ -7,8 +7,6 @@
 ;;   SPC o L   Claude Code on a local ollama model (to compare with pi)
 ;;   SPC o o   OpenCode, default model (ollama)
 ;;   SPC o O   OpenCode, choose one of `my/opencode-models'
-;;   SPC o e   project sidebar (treemacs); Doom's own key for it, SPC o p, is pi here
-;;   SPC o E   show the current file in the sidebar
 ;; Models are "provider/id" as defined in pi_sandbox/config/models.json.
 
 (defvar my/pi-ollama-model "local-ollama/qwen3.6-35b-64k"
@@ -125,7 +123,4 @@
       :desc "pi (choose model)" "o M" #'my/pi-select
       :desc "Claude Code (local model)" "o L" #'my/claude-local
       :desc "OpenCode (ollama)"         "o o" #'my/opencode
-      :desc "OpenCode (choose model)"   "o O" #'my/opencode-select
-      (:when (modulep! :ui treemacs)
-       :desc "Project sidebar"           "o e" #'+treemacs/toggle
-       :desc "Find file in sidebar"      "o E" #'treemacs-find-file))
+      :desc "OpenCode (choose model)"   "o O" #'my/opencode-select)

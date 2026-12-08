@@ -128,3 +128,6 @@
 
 ;; Voice: dictate with whisper.el, SPC o v (build with install/whisper-el.sh)
 (load! "voice-local")
+
+;; Sidebar (SPC o e) and emoji images
+(load! "ui-local")

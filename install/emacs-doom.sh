@@ -62,5 +62,9 @@ for p in shell-maker acp agent-shell eglot-python-preset whisper; do
     new_doom=1
   fi
 done
+# Magit is a Doom module, not a package: it only needs to be switched on in init.el.
+if ! grep -qE '^[[:space:]]*\(?magit' "$DOOMDIR/init.el"; then
+  echo "note: Magit is off in $DOOMDIR/init.el; uncomment 'magit' under :tools, then run 'doom sync'" >&2
+fi
 if [[ "$new_doom" == 1 ]]; then DOOMDIR="$DOOMDIR" "$EMACSDIR/bin/doom" sync --force; fi
 echo "done. Restart Emacs (or M-x doom/reload), then SPC o p"

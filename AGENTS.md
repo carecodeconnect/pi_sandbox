@@ -40,3 +40,14 @@ Store Markdown, show HTML.
 - Behaviour a person will review is written first as a Given / When / Then scenario
   in a `.feature` file (`ds/tests/acceptance/`), in plain words with no code names.
   Then write the steps. The work is done when every scenario passes.
+
+## Delegated agents in T3 Code
+
+- A delegated agent runs in a worktree under `~/.t3/worktrees/<repo>/`. pi loads this
+  file, `.pi/settings.json`, skills and extensions only in folders it trusts.
+  `install/t3code.sh` adds that folder for this repo to `~/.pi/agent/trust.json`. For
+  another repo, add `"~/.t3/worktrees/<repo>": true` there (full path) before delegating.
+- After a delegated run, read the first items of the child thread before reporting its
+  result. Start-up warnings ("Pi did not load project settings ... not trusted") appear
+  only there, not in the summary the child hands back. A run that started with that
+  notice worked without this file: say so, and do not count it as a test of the workflow.

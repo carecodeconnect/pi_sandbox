@@ -1,6 +1,8 @@
-# pi_sandbox
+# agentic-ds-workbench
 
-A sandbox for running [pi](https://pi.dev) — a minimal terminal coding agent — against **local** models on Apple Silicon. Swap models, swap inference engines, A/B them on your own hardware. No API keys. No cloud round-trips. All inference on your machine.
+A workbench for agentic data science on your own machines: coding agents (pi, OpenCode, Claude Code) on **local** or hosted models, a plan-first ML loop (OpenSpec, the skore skills, marimo, MLflow) with checks against the silent failures agents make ([docs/21](docs/21-silent-failures-agentic-ds.md)), and access from Emacs or a phone. Formerly `pi_sandbox`.
+
+It began as a sandbox for running [pi](https://pi.dev), a minimal terminal coding agent, against local models on Apple Silicon: swap models, swap inference engines, A/B them on your own hardware, with no API keys and no cloud round-trips.
 
 The documented default is [Qwen3-Coder-30B-A3B-Instruct](https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct) via [llama.cpp](https://github.com/ggml-org/llama.cpp), with wired-up alternates for [Qwen3-Coder-Next-80B](https://huggingface.co/Qwen/Qwen3-Next-80B-A3B-Instruct), [gpt-oss-20b](https://huggingface.co/openai/gpt-oss-20b), and [GLM-4.5-Air](https://huggingface.co/zai-org/GLM-4.5-Air). See [docs/02-models.md](docs/02-models.md) for the trade-offs and what didn't work.
 
@@ -377,7 +379,7 @@ For the full voice-to-spec-to-training loop built on this, see
 ## Layout of this repo
 
 ```
-pi_sandbox/
+agentic-ds-workbench/
 ├── README.md           # this file — summary + docs index
 ├── LICENSE             # MIT
 ├── AGENTS.md           # system-prompt guidance pi loads (tool-use nudges for small models)

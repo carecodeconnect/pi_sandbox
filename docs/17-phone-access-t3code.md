@@ -19,7 +19,7 @@ Needs Tailscale on both the P53 and the phone, pi 0.84.3+ and Node 22.19+.
 ./install/opencode.sh     # optional: OpenCode on the host, pointed at Ollama
 ./install/t3code.sh       # t3 command, checksum verified; enables Pi and OpenCode
 ./install/t3-service.sh   # server as a systemd user service, on the Tailscale address only
-t3 project add --title pi_sandbox "$PWD"
+t3 project add --title agentic-ds-workbench "$PWD"
 t3 pair --ttl 15m --label phone
 ```
 

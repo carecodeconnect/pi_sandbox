@@ -41,7 +41,7 @@ install/t3-service.sh                    # T3 Code server as a service, Tailscal
 ```
 
 The `ds/` folder is its own T3 Code project (`t3 project add --title
-"pi_sandbox ds" ds`), so a thread started there picks up `ds/AGENTS.md`
+"agentic-ds-workbench ds" ds`), so a thread started there picks up `ds/AGENTS.md`
 and all the skills.
 
 ## Choosing the harness
@@ -137,7 +137,7 @@ Posit Assistant and the Positron MCP server; update it to use those). Use it whe
 variable pane and plot history, or when the agent chain is misbehaving:
 
 ```bash
-positron /mnt/data/projects/pi_sandbox/ds
+positron /path/to/agentic-ds-workbench/ds
 ```
 
 It opens the same `ds/` project, uv environment and MLflow runs. marimo

@@ -20,9 +20,9 @@ mkdir -p "$(dirname "$bin")" && ln -sfn "$dest/$name/t3" "$bin"
 "$bin" --version
 
 # The phone app cannot switch on providers that are off by default, so enable them here.
-# Stop the server first (tmux kill-session -t t3): it rewrites this file while running.
+# Stop the server first (systemctl --user stop t3-serve): it rewrites this file while running.
 s="${T3CODE_HOME:-$HOME/.t3}/userdata/settings.json"
 mkdir -p "$(dirname "$s")"; [ -e "$s" ] || echo '{}' > "$s"
 jq '.providerInstances = ((.providerInstances // {}) + {pi:{driver:"pi",enabled:true}, opencode:{driver:"opencode",enabled:true}})' "$s" > "$s.new"
 mv "$s.new" "$s"; chmod 600 "$s"
-echo "done. Start it with scripts/t3-serve, then pair a phone with: t3 pair"
+echo "done. Start it with install/t3-service.sh, then pair a phone with: t3 pair"

@@ -70,6 +70,14 @@ the phone too.
 
 - The server binds to the Tailscale address only, not Wi-Fi or LAN. It
   uses plain HTTP; Tailscale encrypts the traffic between your devices.
+- pi ignores a project's `AGENTS.md`, `.pi/settings.json`, skills and extensions
+  in a folder it doesn't trust, and T3 runs delegated agents in worktrees under
+  `~/.t3/worktrees/<repo>/`. `install/t3code.sh` adds that folder to
+  `~/.pi/agent/trust.json`. Without it the thread starts with a notice ("Pi did
+  not load project settings ... because the folder is not trusted") and the
+  agent works without the project's rules. The notice is in the child thread's
+  activity, not in the result it hands back, so read the start of a delegated
+  thread before trusting its result.
 - Telemetry is on by default. `scripts/t3-serve` turns it off.
 - List paired devices with `t3 auth session list`; revoke one with
   `t3 auth session revoke <id>`.

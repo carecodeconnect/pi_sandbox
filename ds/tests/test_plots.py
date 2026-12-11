@@ -4,10 +4,10 @@ import pytest
 from plotnine import ggplot, theme_grey
 
 from penguins_demo.data import load_penguins
-from penguins_demo.plots import bill_scatter, flipper_distribution, save_png
+from penguins_demo.plots import bill_scatter, body_mass_by_species, flipper_distribution, save_png
 
 
-@pytest.mark.parametrize("make", [bill_scatter, flipper_distribution])
+@pytest.mark.parametrize("make", [bill_scatter, flipper_distribution, body_mass_by_species])
 def test_plot_saves_png_with_grey_theme(make, tmp_path: Path) -> None:
     plot = make(load_penguins())
     assert isinstance(plot, ggplot)

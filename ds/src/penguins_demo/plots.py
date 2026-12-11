@@ -6,6 +6,7 @@ import polars as pl
 from plotnine import (
     aes,
     coord_flip,
+    geom_boxplot,
     geom_density,
     geom_point,
     geom_pointrange,
@@ -52,6 +53,22 @@ def flipper_distribution(frame: pl.DataFrame) -> ggplot:
             title="Gentoo penguins have the longest flippers",
             x="Flipper length (mm)",
             y="Density",
+            fill="Species",
+        )
+        + _grey()
+    )
+
+
+def body_mass_by_species(frame: pl.DataFrame) -> ggplot:
+    """Body mass in grams for each species, as a box plot."""
+    data = frame.drop_nulls(["body_mass_g"])
+    return (
+        ggplot(data, aes("species", "body_mass_g", fill="species"))
+        + geom_boxplot(alpha=0.6)
+        + labs(
+            title="Gentoo penguins are the heaviest",
+            x="Species",
+            y="Body mass (g)",
             fill="Species",
         )
         + _grey()

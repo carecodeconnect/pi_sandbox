@@ -185,6 +185,24 @@ reviews. Here is how that holds up against each finding.
    workflow already asks a person to approve, and the review should spend its time there
    rather than on the code.
 
+### Now in the workflow
+
+All eight changes are in `ds/AGENTS.md` ("Guarding against silent failures"):
+
+| Change | Where |
+|---|---|
+| 1. Independent leakage review | `.agents/skills/leakage-review/SKILL.md`: the paper's failure modes, applicability first, quoted lines, severity 1–3, run in a fresh session on another model |
+| 2. Known at prediction time | a `## Feature availability` table in the journal, approved before the first model |
+| 3. Test-blind exploration | rule in `ds/AGENTS.md` |
+| 4. More than one metric | the audit lists every metric skore logged |
+| 5. Three seeds | rule in `ds/AGENTS.md`, each seed an MLflow run |
+| 6. Planted traps | `python -m ds_checks.traps` writes four trap datasets (imbalance, a column recorded after the outcome, a spurious ID, messy formatting) with the expected treatment |
+| 7. Suspicious scores | `python -m ds_checks.leakage_scan` lists columns that predict the target almost alone, and test rows also in train; a surprisingly good score goes to the review |
+| 8. People on the formulation | rule in `ds/AGENTS.md` |
+
+The scan and the traps are tested in `ds/tests/test_ds_checks.py`; on the penguins data
+the scan lists nothing.
+
 ### What the paper does not settle for us
 
 Its agents are autonomous and unguided; ours is led by a person through a plan and a

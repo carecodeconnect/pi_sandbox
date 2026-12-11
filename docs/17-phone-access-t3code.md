@@ -78,6 +78,13 @@ the phone too.
   agent works without the project's rules. The notice is in the child thread's
   activity, not in the result it hands back, so read the start of a delegated
   thread before trusting its result.
+- In a trusted folder pi also loads the pi-hooks permission extension. Its default
+  level is read-only and a T3 thread cannot answer its prompts, so
+  `scripts/t3-serve` starts the server with `PI_PERMISSION_LEVEL=high`. That
+  allows edits, installs, scripts and git push, and still blocks `sudo`,
+  `rm -rf`, `chmod 777`, `dd` and `mkfs`. To use another level, export
+  `PI_PERMISSION_LEVEL` (`minimal`, `low`, `medium`, `high`) before the server
+  starts, for the service with `systemctl --user edit t3-serve`.
 - Telemetry is on by default. `scripts/t3-serve` turns it off.
 - List paired devices with `t3 auth session list`; revoke one with
   `t3 auth session revoke <id>`.

@@ -60,7 +60,7 @@ Agent-built pipelines often carry failures the score hides, and leakage raises s
 
 - **skore from PyPI gives NaN metrics with skrub 0.12.** `pyproject.toml` pins skore to
   an upstream commit that fixes it (`[tool.uv.sources]`). Keep the pin until a skore
-  release newer than 0.29.1 includes the fix. The cardcast project uses the same pin.
+  release newer than 0.29.1 includes the fix.
 - **Setup comes first.** The skills stop until `python -m skore_skills status` shows
   `setup.pending` empty. It is recorded in `.skore`; do not run
   `skore_skills env init`, which writes a duplicate table into `pyproject.toml`.

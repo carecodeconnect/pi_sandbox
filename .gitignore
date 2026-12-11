@@ -54,3 +54,11 @@ ds/notebooks/__marimo__/
 # Dagster run history and storage; only dagster.yaml is kept
 ds/dagster_home/*
 !ds/dagster_home/dagster.yaml
+# Third-party statistical skills: installed by install/stats-skills.sh
+.agents/skills/pymc-modeling/
+.agents/skills/prior-elicitation/
+.agents/skills/arviz-diagnostics/
+.agents/skills/data-scientist/
+.agents/skills/data-quality-audit/
+.agents/skills/analysis-assumptions-log/
+.agents/skills/ab-test-analysis/

@@ -3,11 +3,19 @@ name: build-statistical-harness
 description: "Build a statistical harness for one specific kind of data science work (for example calibrated multi-label classification, survival models, A/B tests, demand forecasting) from cited best practice. Use when starting a project in a domain the general skore skills do not cover in depth, or when the user asks for a harness, guardrails or checks for a particular statistical use case."
 ---
 
-A general harness (the skore skills) encodes methodology every tabular project needs.
-A specific use case has its own rules: which reference standard counts, which metrics,
-which validation split, which calibration and monitoring checks. This skill turns a
-literature review of that use case into a harness the agent then follows. Method and
-sources: `docs/22-statistical-harnesses.md`.
+A harness for one kind of work is built from two sources, in this order:
+
+- **(a) Existing harnesses, as the template.** The skore skills (tabular ML), and the
+  statistical skill sets `install/stats-skills.sh` adds (PyMC modelling, priors and
+  diagnostics; a statistical-methodology skill; data quality, assumptions log, A/B
+  tests). Their steps, checks and report shapes are the best-practice skeleton: reuse
+  them, do not rewrite them.
+- **(b) A review of the R, Python and statistics books and articles in your own library**
+  for this use case: what the field says about its reference standard, metrics, split,
+  calibration, uncertainty and drift, and which functions in R and Python implement each
+  check. This fills the template with rules the general skills do not know.
+
+Method and sources: `docs/22-statistical-harnesses.md`.
 
 **Every rule must cite a source**, or be marked as the project's own proposal. A rule
 nobody can trace is a habit, not a harness.
@@ -16,14 +24,19 @@ nobody can trace is a habit, not a harness.
 
 1. The use case in one sentence, and the brief or spec if there is one. The brief wins
    over anything this skill produces.
-2. A cited literature review of the use case: from a searchable library of your own
-   books and papers (a retrieval service that returns verified quotes), or written by
-   hand. Each finding needs a source and page.
-3. The existing harness: `ds/AGENTS.md`, the skore skills, `ds_checks`.
+2. The existing harnesses: `ds/AGENTS.md`, the skore skills, the skills from
+   `install/stats-skills.sh`, and `ds_checks`.
+3. A cited review of the use case from your library of R, Python and statistics books
+   and articles (a retrieval service that returns verified quotes), or written by hand.
+   Each finding needs a source and page.
 
 ## Steps
 
-1. **Ask the review the standard questions** (skip any the brief already settles):
+0. **Start from the template.** List the steps of the skore skills and of the
+   installed statistical skills that apply, and what each leaves on disk. That list is
+   the harness skeleton; the review below adds to it and never replaces a step.
+1. **Ask the library review the standard questions**, and ask for the R and Python
+   implementation of each check (package, function, a worked call). Skip any the brief already settles:
    - What is the reference standard, and how reliable is it (agreement between experts)?
    - Which metrics fit the decision the model supports, and which mislead?
    - How must the data be split (time, site, group) so validation is external?

@@ -1,11 +1,18 @@
 # agentic-ds-workbench
 
-A workbench for **agentic data science** on your own machines. Coding agents (pi,
-OpenCode or Claude Code) on local or hosted models take an ML project from a plan to
-a checked, reproducible result, inside a harness built to catch the silent failures
-agents make: leakage, wrong splits, features unknown at prediction time, conclusions
-drawn from one metric or one seed ([docs/21](docs/21-silent-failures-agentic-ds.md)).
-You lead it from the terminal, Emacs or a phone, by voice or text.
+A workbench for **agentic data science** on your own machines, built around one idea:
+**a statistical harness for each kind of data science work, built from (a) existing
+harnesses as the best-practice template and (b) a cited review of the R, Python and
+statistics books and articles in your own library.** No published work we found builds
+a harness from a literature review of the use case; this repo's proof of concept does
+([docs/22](docs/22-statistical-harnesses.md)).
+
+Coding agents (pi, OpenCode or Claude Code) on local or hosted models then take an ML
+project from a plan to a checked, reproducible result inside that harness, which also
+guards against the silent failures agents make: leakage, wrong splits, features unknown
+at prediction time, conclusions drawn from one metric or one seed
+([docs/21](docs/21-silent-failures-agentic-ds.md)). You lead it from the terminal,
+Emacs or a phone, by voice or text.
 
 Formerly `pi_sandbox`, which began as a sandbox for running [pi](https://pi.dev)
 against local models on Apple Silicon. That work is the second half of this README,
@@ -18,6 +25,7 @@ agents well on a laptop, with benchmarks.
 
 | Part | What it gives you | Start with |
 |---|---|---|
+| Statistical harnesses | Build one per use case: existing skills as the template (skore, PyMC, methodology, analytics; `install/stats-skills.sh`), plus a cited review of your own R, Python and statistics library, turned into checks, decisions, reports and review questions | [docs/22](docs/22-statistical-harnesses.md), `build-statistical-harness` skill |
 | The ML loop | Plan with OpenSpec, then the skore skills: explore, frame, design, build, smoke test, evaluate, audit; runs in MLflow; a no-network container proves it | [The agentic data science loop](#the-agentic-data-science-loop), [docs/18](docs/18-voice-led-ml-workflow.md) |
 | Silent-failure checks | Feature-availability table, test-blind exploration, three seeds, all metrics, a leakage scan, trap datasets and an independent `leakage-review` skill | [docs/21](docs/21-silent-failures-agentic-ds.md), `ds/AGENTS.md` |
 | Front ends | Emacs (agent-shell), a phone (T3 Code over Tailscale), voice, tmux, AgentsView, agent traces in MLflow | [Front ends and tools](#front-ends-and-tools) |
@@ -431,6 +439,7 @@ agentic-ds-workbench/
 │   ├── TODO_skills.md / TODO_x270.md                 # design notes & open threads
 │   └── codebase-workflow.mmd    # source for the README mermaid diagram
 ├── install/            # one-shot install scripts (idempotent)
+│   ├── stats-skills.sh               # third-party statistical skills, pinned: PyMC, methodology, analytics (docs/22)
 │   ├── base.sh                       # copies scripts + models.json into place
 │   ├── qwen3-coder-30b.sh            # default coder model, ~21 GB   [Apple Silicon]
 │   ├── qwen3-coder-next-80b.sh       # long-context coder, ~38 GB    [Apple Silicon]

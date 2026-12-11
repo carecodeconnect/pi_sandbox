@@ -35,12 +35,19 @@ help are narrow and backed by checks.
 No paper yet builds a harness *from a literature review* of the use case. That is the
 proof of concept below.
 
-## Proof of concept: library → practices → harness
+## Proof of concept: templates + library → practices → harness
+
+A harness for one kind of work is built from **(a) existing harnesses as the
+best-practice template** (skore-skills, and the PyMC, statistical-methodology and
+analytics skills from `install/stats-skills.sh`) and **(b) a review of the R, Python and
+statistics books and articles in your own library** for the use case, which adds the
+rules and the R and Python functions the general skills do not know.
 
 ```mermaid
 flowchart LR
-    A[Use case and brief] --> B[Questions: reference standard, metrics, split, calibration, uncertainty, drift]
-    B --> C[Library search: verified quotes with source and page]
+    T[a. Existing harnesses: skore, PyMC, methodology, analytics skills] --> D
+    A[Use case and brief] --> B[Questions: reference standard, metrics, split, calibration, uncertainty, drift, R and Python functions]
+    B --> C[b. Library review of R, Python and statistics sources: verified quotes]
     C --> D[practices.toml: rule, source, stage, how enforced]
     D --> E1[Journal decisions]
     D --> E2[Evaluation reports]

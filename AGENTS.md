@@ -47,6 +47,11 @@ Store Markdown, show HTML.
   file, `.pi/settings.json`, skills and extensions only in folders it trusts.
   `install/t3code.sh` adds that folder for this repo to `~/.pi/agent/trust.json`. For
   another repo, add `"~/.t3/worktrees/<repo>": true` there (full path) before delegating.
+- Once the folder is trusted, pi loads the pi-hooks permission extension, which is
+  read-only by default and cannot prompt in a T3 thread. `scripts/t3-serve` sets
+  `PI_PERMISSION_LEVEL=high` for pi threads T3 starts: edits, installs, scripts and git
+  push are allowed; `sudo`, `rm -rf`, `chmod 777`, `dd` and `mkfs` stay blocked. A child
+  that answers "Blocked by permission (minimal)" means the T3 server was started without it.
 - After a delegated run, read the first items of the child thread before reporting its
   result. Start-up warnings ("Pi did not load project settings ... not trusted") appear
   only there, not in the summary the child hands back. A run that started with that

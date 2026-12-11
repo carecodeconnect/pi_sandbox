@@ -392,6 +392,7 @@ llama.cpp setup for both, are in
 - **[18 — Voice-led ML workflow](docs/18-voice-led-ml-workflow.md)** — voice in T3 Code or Emacs, pi, OpenCode or Claude Code, OpenSpec, the skore, marimo pair and MLflow skills, marimo for plots and tables, Positron as backup.
 - **[20 — The ML steps on a local model](docs/20-local-model-ml-run.md)** — pi on Qwen3.6 35B taking one experiment through the skore steps: four runs, what passed, what it misreported, why the skills overflow a 64k context, and the brief that got all nine steps through.
 - **[21 — Silent failures in agentic data science](docs/21-silent-failures-agentic-ds.md)** — review of Li et al. (2026) and the papers around it: half of agent-built pipelines carry a failure the score hides, and what that means for this repo's plan, skore-skills and MLflow loop, with eight changes to make.
+- **[22 — Statistical harnesses](docs/22-statistical-harnesses.md)** — skill sets and papers on statistical harnesses, and a proof of concept for building one for a specific kind of work from a cited literature review: `build-statistical-harness` skill, practices template, `ds_checks.calibration`.
 
 **Front ends**
 
@@ -422,7 +423,7 @@ agentic-ds-workbench/
 ├── LICENSE             # MIT
 ├── AGENTS.md           # system-prompt guidance pi loads (tool-use nudges for small models)
 ├── ds/                 # the data science workspace: notebooks, experiments, journal, audit, ds_checks, tests
-├── .agents/skills/     # project skills: mlflow, leakage-review (the skore skills are installed, not committed)
+├── .agents/skills/     # project skills: mlflow, leakage-review, build-statistical-harness (the skore skills are installed, not committed)
 ├── docs/               # detailed docs, one per stage
 │   ├── 01-quickstart.md … 11-prompt-engineering.md   # the Apple-Silicon walkthrough
 │   ├── 12-linux-cpu.md          # ThinkPad X270 (CPU-only) target

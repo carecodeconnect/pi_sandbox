@@ -18,7 +18,7 @@ Needs Tailscale on both the P53 and the phone, pi 0.84.3+ and Node 22.19+.
 ```bash
 ./install/opencode.sh     # optional: OpenCode on the host, pointed at Ollama
 ./install/t3code.sh       # t3 command, checksum verified; enables Pi and OpenCode
-scripts/t3-serve          # server in a tmux session, on the Tailscale address only
+./install/t3-service.sh   # server as a systemd user service, on the Tailscale address only
 t3 project add --title pi_sandbox "$PWD"
 t3 pair --ttl 15m --label phone
 ```
@@ -75,9 +75,14 @@ the phone too.
   `t3 auth session revoke <id>`.
 - Phone notifications need a T3 account and its relay (T3 Connect), which
   this setup doesn't use.
-- Stop the server with `tmux kill-session -t t3`. It doesn't survive a
-  reboot; `t3 service install` would make it permanent but needs
-  `sudo loginctl enable-linger`.
+- The server runs as the systemd user service `t3-serve`
+  (`install/t3-service.sh`). It starts at boot and is restarted if it dies.
+  Status: `systemctl --user status t3-serve`. Log:
+  `journalctl --user -u t3-serve`. Restarting or stopping it ends the agent
+  sessions it is running. Starting at boot without a login needs
+  `sudo loginctl enable-linger $USER` once.
+- For a one-off run without the service, `scripts/t3-serve` starts it in a
+  tmux session named `t3`; stop that with `tmux kill-session -t t3`.
 - Remove everything with `t3 uninstall`, then delete
   `~/.local/share/t3code` and `~/.local/bin/t3`.
 

@@ -1,0 +1,59 @@
+# One [[practice]] per rule the harness enforces. Copy to practices.toml for a project.
+# Fields:
+#   id        short slug
+#   stage     frame | explore | design | evaluate | audit | monitor
+#   rule      what the agent must do, in one sentence
+#   enforce   check | decision | report | review
+#   by        the function, journal row or skill that enforces it
+#   source    author, year and title; page if known. "proposal" if it is the project's own idea
+#   quote     a short verified quote supporting the rule (optional, under 25 words)
+
+# Worked example: calibrated multi-label classification reviewed by experts.
+
+[[practice]]
+id = "reference-standard"
+stage = "frame"
+rule = "Treat routinely assigned labels as noisy; double-label a sample, report agreement between experts, and adjudicate disagreements."
+enforce = "decision"
+by = "journal/JOURNAL.md: Reference standard"
+source = "Krippendorff (2019), Content Analysis, 4th ed."
+
+[[practice]]
+id = "metric-set"
+stage = "evaluate"
+rule = "Report micro and macro F1, precision at k and case-level exact match, by slice, not only overall."
+enforce = "report"
+by = "evaluate-ml-pipeline"
+source = "Edin et al. (2023), Automated Medical Coding on MIMIC-III and MIMIC-IV"
+
+[[practice]]
+id = "calibration-per-label"
+stage = "evaluate"
+rule = "Report calibration-in-the-large, slope and ECE per label, and flag labels with too few events for a precise curve."
+enforce = "check"
+by = "ds_checks.calibration"
+source = "Van Calster et al. (2019), Calibration: the Achilles heel of predictive analytics"
+
+[[practice]]
+id = "external-split"
+stage = "design"
+rule = "Validate on later periods or held-out sites; a random split is internal validation only."
+enforce = "decision"
+by = "journal/JOURNAL.md: Validation"
+source = "Collins et al. (2015), TRIPOD"
+
+[[practice]]
+id = "conformal-marginal"
+stage = "review"
+rule = "If prediction sets are used, state that the coverage guarantee is marginal and check empirical coverage and set sizes over repeated splits."
+enforce = "review"
+by = "leakage-review"
+source = "Angelopoulos and Bates (2023), Conformal Prediction: A Gentle Introduction"
+
+[[practice]]
+id = "drift-late-labels"
+stage = "monitor"
+rule = "Monitor inputs and predictions with two-sample tests while labels are late; watch the error rate once they arrive."
+enforce = "decision"
+by = "journal/JOURNAL.md: Monitoring"
+source = "Huyen (2022), Designing Machine Learning Systems, ch. 8"

@@ -50,7 +50,7 @@ include = ["src", "tests"]
 testpaths = ["tests"]
 
 # skore 0.29.1 on PyPI computes no metrics for skrub 0.12 learners (the fold key names
-# changed). This commit fixes it; the cardcast project uses the same pin. Drop when released.
+# changed). This commit fixes it. Drop when released.
 [tool.uv.sources]
 skore = { git = "https://github.com/probabl-ai/skore", subdirectory = "skore", rev = "a151373d4b4c41e2bd6da680a21a79e7567c1330" }
 

@@ -15,12 +15,18 @@ ip=$(tailscale ip -4 2>/dev/null | head -1 || true)
 # Agent traces to the local MLflow server, if install/agent-traces.sh has been run.
 # shellcheck disable=SC1091
 [ -f "$REPO_ROOT/config/agent-traces.env" ] && . "$REPO_ROOT/config/agent-traces.env"
+# pi threads started by T3 cannot show the approval prompts of the pi-hooks permission
+# extension, so at its default level (minimal) they can only read. "high" allows edits,
+# installs, scripts and git push; sudo, rm -rf, chmod 777, dd and mkfs stay blocked.
+# Override by exporting PI_PERMISSION_LEVEL (minimal, low, medium, high) before starting.
+export PI_PERMISSION_LEVEL="${PI_PERMISSION_LEVEL:-high}"
 if [ "$foreground" = 1 ]; then
   export DO_NOT_TRACK=1 T3CODE_TELEMETRY_ENABLED=false
   cd "$REPO_ROOT"
   exec t3 serve --host "$ip" --port "${T3CODE_PORT:-3773}" --no-browser "${1:-$REPO_ROOT}"
 fi
 "$REPO_ROOT/scripts/tmux-run" t3 env DO_NOT_TRACK=1 T3CODE_TELEMETRY_ENABLED=false \
+  PI_PERMISSION_LEVEL="$PI_PERMISSION_LEVEL" \
   t3 serve --host "$ip" --port "${T3CODE_PORT:-3773}" --no-browser "${1:-$REPO_ROOT}"
 # The tmux-run log records the pairing QR code printed at startup; keep it private.
 chmod 600 "${TMUX_RUN_LOG_DIR:-$HOME/.cache/tmux-run}"/t3-*.log 2>/dev/null || true

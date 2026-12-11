@@ -8,7 +8,7 @@ Set TypingSpeed 50ms
 Set PlaybackSpeed 1.5
 
 Hide
-Type "cd ~/projects/pi_sandbox"
+Type "cd ~/projects/agentic-ds-workbench"
 Enter
 Type "clear"
 Enter

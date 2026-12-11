@@ -7,7 +7,7 @@
 ;;   SPC o L   Claude Code on a local ollama model (to compare with pi)
 ;;   SPC o o   OpenCode, default model (ollama)
 ;;   SPC o O   OpenCode, choose one of `my/opencode-models'
-;; Models are "provider/id" as defined in pi_sandbox/config/models.json.
+;; Models are "provider/id" as defined in agentic-ds-workbench/config/models.json.
 
 (defvar my/pi-ollama-model "local-ollama/qwen3.6-35b-64k"
   "Default pi model.")
@@ -24,7 +24,7 @@
   "Start a new pi agent-shell using MODEL."
   (require 'agent-shell)
   (unless (executable-find "pi-acp")
-    (user-error "pi-acp not found; run pi_sandbox/install/emacs-doom.sh"))
+    (user-error "pi-acp not found; run agentic-ds-workbench/install/emacs-doom.sh"))
   (let ((config (copy-alist (agent-shell-pi-make-agent-config))))
     (setf (alist-get :default-model-id config) (lambda () model))
     (agent-shell-start :config config)))
@@ -96,7 +96,7 @@
   "Start a new OpenCode agent-shell using MODEL."
   (require 'agent-shell)
   (unless (executable-find "opencode")
-    (user-error "opencode not found; run pi_sandbox/install/opencode.sh"))
+    (user-error "opencode not found; run agentic-ds-workbench/install/opencode.sh"))
   (let ((config (copy-alist (agent-shell-opencode-make-agent-config))))
     (setf (alist-get :default-model-id config) (lambda () model))
     (agent-shell-start :config config)))

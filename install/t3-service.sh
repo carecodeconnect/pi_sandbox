@@ -16,7 +16,7 @@ mkdir -p "$(dirname "$unit")"
 # terminal (t3, pi, opencode, claude, node). No secrets are written here.
 cat > "$unit" <<UNIT
 [Unit]
-Description=T3 Code server (pi_sandbox scripts/t3-serve --foreground, Tailscale only)
+Description=T3 Code server (agentic-ds-workbench scripts/t3-serve --foreground, Tailscale only)
 # Tailscale may not have an address yet right after boot: retry for about five minutes.
 StartLimitIntervalSec=600
 StartLimitBurst=20

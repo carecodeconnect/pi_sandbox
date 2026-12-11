@@ -83,7 +83,7 @@ Every field is optional. Env vars `EXA_API_KEY` / `PERPLEXITY_API_KEY` / `GEMINI
 ```bash
 qwen-serve                              # or any other *-serve
 # in another terminal:
-cd /path/to/pi_sandbox
+cd /path/to/agentic-ds-workbench
 pi --model qwen3-coder-30b-a3b "what is the latest version of llama.cpp?"
 ```
 

@@ -145,7 +145,7 @@ For either tool: keep threads Supervised where you can, keep other projects' cre
 out of reach of phone-started agents, and do not leave adb authorized with a Full access
 thread running.
 
-## Fit with pi_sandbox
+## Fit with this repo
 
 | Existing piece | T3 Code | Orca |
 |---|---|---|

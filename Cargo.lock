@@ -3,5 +3,5 @@
 version = 4
 
 [[package]]
-name = "pi_sandbox"
+name = "agentic_ds_workbench"
 version = "0.1.0"

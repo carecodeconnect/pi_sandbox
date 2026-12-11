@@ -27,6 +27,35 @@ Use the skills for the ML loop, in this order: `frame-ml-problem` →
   Tables, pages with `python -m penguins_demo.render` (see the repo `AGENTS.md`,
   "Markdown or HTML"). Journals, design notes and plans stay Markdown.
 
+## Guarding against silent failures (docs/21)
+
+Agent-built pipelines often carry failures the score hides, and leakage raises scores
+(Li et al., 2026). These rules apply on top of the skills:
+
+- **A person approves the framing.** Target, deployment, split, metric and baseline are
+  agreed with the user before any model; the formulation is where reviews spend their time.
+- **Every feature is checked for availability.** Before the first model, add to
+  `journal/JOURNAL.md` a `## Feature availability` table: one row per column, with
+  *known at prediction time* (yes / no / unsure) and *why it should matter*. The user
+  approves it. Columns marked no are dropped; unsure ones are asked about.
+- **Exploration is test-blind.** When there is a separate test table, explore and clean
+  using the training table only, and say so in `data_analysis/data_analysis.md`.
+- **Run the leakage scan** after exploration:
+  `uv run python -m ds_checks.leakage_scan data/<train> --target <target>`. Every
+  listed column goes into the feature-availability table with a decision.
+- **Report more than the comparison metric.** The locked metric picks the winner; the
+  audit lists every metric skore logged and says where they disagree.
+- **Repeat stochastic learners with three seeds** (for example 0, 1, 2) before naming
+  a winner, log each as an MLflow run, and report the spread.
+- **A surprisingly good score is a finding,** not a result: send it to the leakage
+  review before reporting it.
+- **Independent review after the audit.** Run the `leakage-review` skill in a fresh
+  session, ideally on a different model from the builder. Its severity-3 findings
+  block the result.
+- **Test the harness on traps.** `uv run python -m ds_checks.traps` writes datasets with
+  a planted trap and the expected treatment to `data/traps/`. Run the loop on one when
+  changing skills, models or prompts.
+
 ## Known issues (found in the penguins workflow test, 2026-12-08)
 
 - **skore from PyPI gives NaN metrics with skrub 0.12.** `pyproject.toml` pins skore to

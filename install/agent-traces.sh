@@ -32,7 +32,7 @@ if [ -f "$oc/opencode.json" ] && command -v npm >/dev/null; then
   (cd "$oc" && npm install --silent @mlflow/opencode@0.5.0)
   mkdir -p "$oc/plugins"
   cat > "$oc/plugins/mlflow-env.js" <<JS
-// Written by pi_sandbox install/agent-traces.sh: where @mlflow/opencode sends traces.
+// Written by agentic-ds-workbench install/agent-traces.sh: where @mlflow/opencode sends traces.
 process.env.MLFLOW_TRACKING_URI ??= "$MLFLOW_URL";
 process.env.MLFLOW_EXPERIMENT_ID ??= "$exp";
 export const MlflowEnv = async () => ({});

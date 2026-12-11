@@ -290,6 +290,11 @@ are a worked example. Full notes are in
      `scripts/ds-share` to publish the three pages to your own tailnet over HTTPS
      (`scripts/ds-share off` stops it).
 
+   Then run the **`leakage-review`** skill in a fresh session, ideally on another
+   model: it checks the pipeline for the silent failures in
+   [docs/21](docs/21-silent-failures-agentic-ds.md), with
+   `python -m ds_checks.leakage_scan` for columns that predict the target too well.
+
 5. **Check the code.** `cd ds && scripts/check` runs ruff, ty and pytest,
    including the smoke tests and the plain-language acceptance scenarios in
    `ds/tests/acceptance/`. A reviewer who does not read code can read those

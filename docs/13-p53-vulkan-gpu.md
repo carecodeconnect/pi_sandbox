@@ -38,7 +38,7 @@ reproducible setup, in case a future llama.cpp / model bridges the gap).
 
 | | |
 |---|---|
-| Machine | ThinkPad P53 (`honeyball`), Ubuntu 26.04 |
+| Machine | ThinkPad P53, Ubuntu 26.04 |
 | GPU | **NVIDIA Quadro RTX 4000 Mobile** — Turing (TU104), **compute 7.5**, **8 GB VRAM** |
 | iGPU | Intel UHD 630 (Vulkan device 0 — *not* used; Quadro is device 1) |
 | Driver | 595.x (CUDA 13.2 runtime capable) |

@@ -115,7 +115,7 @@ marimo and MLflow listen on `localhost` on the P53 only.
   `scripts/ds-serve` from the T3 Code terminal for it to appear. Not yet
   tested here.
 - **From another laptop:** forward the ports over SSH:
-  `ssh -L 2718:127.0.0.1:2718 -L 5000:127.0.0.1:5000 honeyball`.
+  `ssh -L 2718:127.0.0.1:2718 -L 5000:127.0.0.1:5000 <p53-host>`.
 
 The notebook runs without a token, so do not bind it to a network address.
 

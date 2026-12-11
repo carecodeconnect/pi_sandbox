@@ -19,7 +19,29 @@ if ! jq . "$REPO_ROOT/config/models.json" >/dev/null; then
   fail=1
 fi
 
+# This repo is public. No personal data in tracked files: no Tailscale or LAN addresses,
+# no tailnet names, no home paths with a user name, no email addresses except no-reply
+# and placeholder ones. Write <tailscale-ip>, <machine>.<tailnet>.ts.net, ~ and so on.
+if git -C "$REPO_ROOT" rev-parse --git-dir >/dev/null 2>&1; then
+  pii='\b100\.(6[4-9]|[7-9][0-9]|1[01][0-9]|12[0-7])\.[0-9]+\.[0-9]+\b|\b192\.168\.[0-9]+\.[0-9]+\b|[a-z0-9-]+\.tail[0-9a-f]{4,}\.ts\.net|/home/[a-z][a-z0-9_-]+/|/Users/[A-Za-z][A-Za-z0-9_-]+/'
+  mail='[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.(com|org|net|me|io|dev|de|uk|ch|eu)\b'
+  ok_mail='noreply|@example\.|john@doe\.com|git@github\.com'
+  hits="$(cd "$REPO_ROOT" && { git grep -nIE "$pii" -- . ':!ds/uv.lock' ':!scripts/repo-lint' || true
+          git grep -nIE "$mail" -- . ':!ds/uv.lock' ':!scripts/repo-lint' | grep -vE "$ok_mail" || true; })"
+  if [[ -n "$hits" ]]; then
+    echo "FAIL personal data in tracked files (this repo is public):" >&2
+    echo "$hits" | cut -c1-160 >&2
+    fail=1
+  fi
+  # The commit about to be made, or just made, must not carry a personal email either.
+  who="$(git -C "$REPO_ROOT" log -1 --format='%ae %ce' 2>/dev/null || true)"
+  me="$(git -C "$REPO_ROOT" config user.email || true)"
+  for e in $who $me; do
+    case "$e" in *noreply*|"") ;; *) echo "FAIL commit email is not a no-reply address: set git config user.email" >&2; fail=1 ;; esac
+  done
+fi
+
 if [[ "$fail" -eq 0 ]]; then
-  echo "lint OK: scripts parse, models.json is valid JSON"
+  echo "lint OK: scripts parse, models.json is valid JSON, no personal data"
 fi
 exit "$fail"

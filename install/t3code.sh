@@ -25,4 +25,13 @@ s="${T3CODE_HOME:-$HOME/.t3}/userdata/settings.json"
 mkdir -p "$(dirname "$s")"; [ -e "$s" ] || echo '{}' > "$s"
 jq '.providerInstances = ((.providerInstances // {}) + {pi:{driver:"pi",enabled:true}, opencode:{driver:"opencode",enabled:true}})' "$s" > "$s.new"
 mv "$s.new" "$s"; chmod 600 "$s"
+# T3 Code gives a delegated agent its own checkout under ~/.t3/worktrees/<repo>/. pi only
+# loads a project's AGENTS.md, .pi/settings.json, skills and extensions in folders it
+# trusts, so trust that folder for this repo (not every project: that would be --approve).
+repo="$(cd "$(dirname "$0")/.." && pwd)"
+trust="${PI_CODING_AGENT_DIR:-$HOME/.pi/agent}/trust.json"
+mkdir -p "$(dirname "$trust")"; [ -e "$trust" ] || echo '{}' > "$trust"
+jq --arg d "${T3CODE_HOME:-$HOME/.t3}/worktrees/$(basename "$repo")" '. + {($d): true}' "$trust" > "$trust.new"
+mv "$trust.new" "$trust"
+echo "pi trusts T3 worktrees of $(basename "$repo")"
 echo "done. Start it with install/t3-service.sh, then pair a phone with: t3 pair"

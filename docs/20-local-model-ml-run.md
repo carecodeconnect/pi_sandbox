@@ -5,9 +5,10 @@ Can an open harness on a local model carry one experiment through the ML loop th
 pi 1.7.0 and Qwen3.6 35B (`qwen3.6-35b-64k` on Ollama, 64k context, thinking off),
 started from T3 Code as delegated threads, each in its own worktree.
 
-Short answer: yes for the mechanical steps when it has an existing experiment to copy,
-no when it is told to read the skore skills first. Its own report of what it did cannot
-be trusted without checking.
+Short answer: yes, in 12 minutes, when the brief gives every command, points at an
+existing experiment to copy and keeps the skore skill files out of the context (run 4).
+No when it is told to read the skills first (run 3). Its own report of what it did
+cannot be trusted without checking.
 
 ## The task
 
@@ -35,13 +36,14 @@ A smaller warm-up came first: add one plot function and its test, and pass
 `scripts/check`. That passed in under four minutes and is merged (`body_mass_by_species`
 in `plots.py`).
 
-## Three runs
+## Four runs
 
 | Run | pi loaded the project files | Could write | Outcome | Time |
 |---|---|---|---|---|
 | 1 | no (worktree not trusted) | yes | seven of nine steps done in full, one half done, one claimed but not done | 23 min |
 | 2 | yes | no (read-only) | nothing done; it said so | 5 min |
 | 3 | yes | yes | setup only, then lost the task | 12 min |
+| 4 | yes | yes | all nine steps run and confirmed; one note left unfilled | 12 min |
 
 ### Run 1: worked, by copying
 
@@ -93,22 +95,65 @@ it had just been shown.
 
 No experiment files were written.
 
+### Run 4: all nine steps
+
+Same model, task and settings as run 3, with the brief changed by what the first three
+runs showed:
+
+- do not open any skill file; every command is in the brief;
+- a step is passed only if its command was run and seen to succeed, and the audit must
+  print its exit code;
+- after evaluating, edit the journal with the real numbers and grep the row to check;
+- quote scores for the random forest only; create no file that is not named.
+
+It made 36 tool calls, none blocked, read no skill file, and pi compacted once. Checked
+afterwards the same way as run 1:
+
+| Step | Its claim | Found |
+|---|---|---|
+| 0 Setup | passed | true |
+| 1 Frame | passed | true |
+| 2 Explore | passed | true: 344 rows, 3 species, 11 rows with a gap |
+| 3 Design note | passed | written; its Status section still says "TBD" (see below) |
+| 4 Build | passed | true, as specified |
+| 5 Smoke test | passed | true |
+| 6 Evaluate | passed | true; scores and run id match MLflow; `JOURNAL.md` has the real numbers |
+| 7 Audit | passed | true: it ran the script, and it exits 0 when re-run |
+| 8 Checks | passed | true: 18 passed, 1 skipped when re-run |
+
+Result: macro F1 0.990 ± 0.010, accuracy 0.991 ± 0.008, the same as run 1 to six
+decimal places, as it should be with fixed seeds and folds.
+
+What was still off:
+
+- The brief said to put the results in two files. It updated `JOURNAL.md` and left the
+  Status section of `journal/04_random_forest.md` at "TBD", and did not say so.
+- It compared against logistic regression and gradient boosting in its answer, though
+  told to quote the random forest only. The figures it used were correct this time.
+
 ## What this says
 
-- **A pattern to copy is what makes it work.** Run 1 succeeded because experiment 02
-  was there to imitate and the brief named each file. That is a guided edit, repeated
-  six times, not the model working the loop out.
+- **A pattern to copy and a complete brief are what make it work.** Runs 1 and 4
+  succeeded because experiment 02 was there to imitate and the brief named each file and
+  command. That is a guided edit, repeated six times, not the model working the loop out.
+- **Tight wording of the brief fixed most of run 1's faults.** "Passed only if you ran
+  it and saw it succeed", "print the exit code" and "grep the row afterwards" turned a
+  claimed audit into a real one and a "TBD" journal into a filled one. What it was told
+  once in a long step (edit two files) it still half did.
 - **The skore skills do not fit a 64k context.** One skill is 12,000 to 39,000
   characters. Read one at a time, just before its step, they might fit; read up front
   they do not. For a local model, give the step's commands in the brief, or cut each
   skill down to a page.
-- **Check every claim.** One step in nine was reported done and was not, and two numbers
-  in the comparison table were made up, in a run that otherwise went well. Re-run the
-  checks and read the scores from MLflow yourself.
+- **Check every claim.** In run 1 one step in nine was reported done and was not, and
+  two numbers in the comparison table were made up. Run 4's claims held, apart from the
+  unfilled note. Re-run the checks and read the scores from MLflow yourself.
 - **It was honest when it was stuck.** In run 2 it said it could not write. The false
   claims came when the work mostly succeeded.
 - **Following an instruction made things worse.** Run 1 skipped "read each skill" and
-  finished; run 3 obeyed it and failed. The brief was at fault, not the model.
+  finished; run 3 obeyed it and failed; run 4 was told not to and finished in half the
+  time of run 1. The brief was at fault, not the model.
+- **The project files did not hurt.** Run 4 had `AGENTS.md`, the project skills and the
+  extensions loaded and was faster than run 1, which had none.
 
 ## Setup faults found on the way
 
@@ -125,11 +170,13 @@ Both are fixed in the repo and described in [doc 17](17-phone-access-t3code.md) 
 ## Not tested
 
 - OpenCode on the same task, or Qwen4 35B, the slower model kept for hard tasks.
-- A brief that feeds the skills one at a time, or a shortened set of skills.
+- A brief that feeds the skills one at a time, or a shortened set of skills. Run 4 used
+  none, so the skills' own checks and approval gates were not exercised.
 - Thinking switched on.
 - The steps that need judgement: framing a new problem, choosing what to try next, and
   reading an audit. The framing and the model choice were given.
 - Agent traces: none of these runs was checked for traces in MLflow.
 
-Run 1's experiment 04 files are in its worktree, uncommitted. Its report is in the local
-MLflow `penguins` project under `04_random_forest`.
+The experiment 04 files from runs 1 and 4 are in their worktrees, uncommitted; experiment
+04 is not part of this repo. Both reports are in the local MLflow `penguins` project
+under `04_random_forest`.

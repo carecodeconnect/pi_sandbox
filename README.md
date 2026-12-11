@@ -372,6 +372,7 @@ For the full voice-to-spec-to-training loop built on this, see
 - **[18 — Voice-led ML workflow](docs/18-voice-led-ml-workflow.md)** — voice in T3 Code or Emacs, pi, OpenCode or Claude Code, OpenSpec, the skore, marimo pair and MLflow skills, marimo for plots and tables, Positron as backup.
 - **[19 — T3 Code or Orca](docs/19-t3code-vs-orca.md)** — the two phone front ends for coding agents compared: Android, agents, more than one machine, driving a phone, security, and why this repo stays on T3 Code.
 - **[20 — The ML steps on a local model](docs/20-local-model-ml-run.md)** — pi on Qwen3.6 35B taking one experiment through the skore steps: four runs, what passed, what it misreported, why the skills overflow a 64k context, and the brief that got all nine steps through.
+- **[21 — Silent failures in agentic data science](docs/21-silent-failures-agentic-ds.md)** — review of Li et al. (2026) and the papers around it: half of agent-built pipelines carry a failure the score hides, and what that means for this repo's plan, skore-skills and MLflow loop, with eight changes to make.
 
 ## Layout of this repo
 

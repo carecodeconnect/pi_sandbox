@@ -18,6 +18,16 @@ When asked to create, modify, or run something, **actually call** the `write` /
 `edit` / `bash` tools — do not print a tool call as a text/JSON code block or
 describe what you "would" do. Act, don't narrate.
 
+## This repo is public
+
+No personal data in anything committed: no Tailscale or LAN addresses, tailnet names,
+host names, user names in paths, device serials, email addresses, or lists of what is
+installed on the owner's devices. Write placeholders (`<tailscale-ip>`,
+`<machine>.<tailnet>.ts.net`, `~`). Commit with the GitHub no-reply address
+(`git config user.email` in this repo), never a personal one. `scripts/repo-lint`
+checks both; run it before every commit. Notes that need real addresses stay in an
+untracked file.
+
 ## Markdown or HTML
 
 Store Markdown, show HTML.

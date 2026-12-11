@@ -37,7 +37,7 @@ On the P53:
 
 ```bash
 scripts/tmux-run ds scripts/ds-serve     # MLflow on :5000, marimo on :2718, localhost only
-scripts/t3-serve                         # T3 Code server, Tailscale only
+install/t3-service.sh                    # T3 Code server as a service, Tailscale only
 ```
 
 The `ds/` folder is its own T3 Code project (`t3 project add --title

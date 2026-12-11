@@ -344,7 +344,7 @@ over Tailscale, and check benchmark progress with `bench/status.sh`:
 
 ```bash
 ./install/opencode.sh && ./install/t3code.sh
-scripts/t3-serve && t3 pair
+install/t3-service.sh && t3 pair
 ```
 
 See [docs/17](docs/17-phone-access-t3code.md) for pairing, which models to
